@@ -1,0 +1,29 @@
+/* navy-lime-white — xem README.md cùng thư mục để biết vai trò + contrast. */
+:root {
+  /* Brand — khách yêu cầu giữ nguyên */
+  --color-navy: #0A2338;
+  --color-lime: #30D848;
+  --color-white: #FFFFFF;
+
+  /* Biến thể được phép (chỉnh sắc độ) */
+  --color-mist: #F3F5F7;       /* nền phụ */
+  --color-lime-deep: #1A7A2A;  /* lime cho chữ trên nền trắng, 5.44:1 */
+  --color-slate: #536573;      /* chữ phụ trên nền trắng, 6.04:1 */
+  --color-fog: #C9D2DA;        /* chữ phụ trên nền navy, 10.47:1 */
+  --color-steel: #84919B;      /* icon/viền; chữ chỉ khi >= 24px trên nền trắng */
+  --color-line: #DFE4E8;       /* viền mảnh */
+
+  /* Vai trò (dùng các biến này trong component, không dùng màu thô) */
+  --bg: var(--color-white);
+  --bg-subtle: var(--color-mist);
+  --bg-inverse: var(--color-navy);
+  --text: var(--color-navy);
+  --text-muted: var(--color-slate);
+  --text-inverse: var(--color-white);
+  --text-inverse-muted: var(--color-fog);
+  --accent: var(--color-lime);
+  --accent-text: var(--color-lime-deep);
+  --on-accent: var(--color-navy);
+  --border: var(--color-line);
+  --focus-ring: var(--color-lime);
+}

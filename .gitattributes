@@ -1,0 +1,16 @@
+# Chuẩn hoá xuống dòng. Script bash phải giữ LF, nếu không Git Bash báo lỗi "$'\r': command not found".
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+
+# File nhị phân
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.pdf binary
+*.docx binary
+*.woff2 binary
+*.ttf binary
+*.otf binary

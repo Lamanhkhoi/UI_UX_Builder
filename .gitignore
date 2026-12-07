@@ -1,0 +1,31 @@
+# ── Dữ liệu khách hàng ─────────────────────────────────────────────
+# Repo đang PUBLIC. Mọi thứ của khách (CV, ảnh chân dung, thông tin nhà máy,
+# ảnh chụp website khác, tài liệu gốc) nằm trong <project>/private/.
+# Khi repo chuyển sang private: xoá dòng dưới rồi commit thư mục private/.
+projects/*/private/
+builder/*/private/
+
+# ── File nặng / file xuất ─────────────────────────────────────────
+# Video bài học: chỉ lưu link + transcript + ghi chú, không lưu file.
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+# Font thương mại / không rõ license: chỉ ghi phiếu, không commit file.
+fonts/**/commercial/
+
+# ── Môi trường ────────────────────────────────────────────────────
+node_modules/
+dist/
+.cache/
+__pycache__/
+*.pyc
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

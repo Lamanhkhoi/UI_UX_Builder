@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>count-up — demo</title>
+<style>
+  :root { --navy:#0A2338; --lime:#30D848; --fog:#C9D2DA; }
+  body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+  .spacer { min-height: 90vh; display: grid; place-content: center; color: #536573; }
+  .band { background: var(--navy); padding: 48px 24px; }
+  .stats { max-width: 960px; margin: 0 auto; display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .stat b { display: block; font-size: 40px; color: var(--lime); font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--fog); font-size: 14px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="spacer">Cuộn xuống để thấy số chạy.</div>
+<section class="band">
+  <div class="stats">
+    <div class="stat"><b data-to="27" data-suffix="+" aria-hidden="true">27+</b><span class="sr-only">27+</span><span>năm trong ngành</span></div>
+    <div class="stat"><b data-to="8" aria-hidden="true">8</b><span class="sr-only">8</span><span>tổ chức toàn cầu</span></div>
+    <div class="stat"><b data-to="13" aria-hidden="true">13</b><span class="sr-only">13</span><span>khóa học đã dạy</span></div>
+  </div>
+</section>
+<div class="spacer"></div>
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // easeOutQuint ≈ cubic-bezier(.22,1,.36,1)
+  const ease = (t) => 1 - Math.pow(1 - t, 5);
+  function run(el) {
+    const to = Number(el.dataset.to), suffix = el.dataset.suffix || '', dur = 1400;
+    if (reduce) { el.textContent = to + suffix; return; }
+    // Lấy mốc thời gian từ chính frame đầu tiên của rAF. Nếu dùng performance.now()
+    // lúc gọi, timestamp của frame có thể sớm hơn mốc → t âm → hiện số âm (-2).
+    let start = null;
+    function frame(now) {
+      if (start === null) start = now;
+      const t = Math.min(Math.max((now - start) / dur, 0), 1);
+      el.textContent = Math.round(to * ease(t)) + (t === 1 ? suffix : '');
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } });
+  }, { threshold: 0.6 });
+  document.querySelectorAll('[data-to]').forEach((el) => { if (!reduce) el.textContent = '0'; io.observe(el); });
+</script>
+</body>
+</html>

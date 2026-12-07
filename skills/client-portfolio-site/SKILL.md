@@ -1,0 +1,102 @@
+---
+name: client-portfolio-site
+description: Use when planning or building a client portfolio site.
+version: 1.1.0
+author: Hermes (greenbowl profile)
+license: MIT
+metadata:
+  hermes:
+    tags: [portfolio, react, vite, tailwind, i18n, client, cv, branding, academic]
+    related_skills: [gsap-lenis-single-file-site, design-taste-frontend, tailwind-patterns]
+---
+
+# Client portfolio site (real person, bilingual, multi-page)
+
+## When to Use
+- Khoi builds a portfolio / profile site for a real client (lecturer, director) from their CV, logo, palette and documents.
+- A live client discovery meeting for such a site, before any code: question worksheet, nav/homepage mockup boards, real-site reference board, Figma-import frames.
+- Multi-page React + Vite (+ Tailwind), EN/VI, read-only FE; or adding client assets (logo, CV download, papers) to such a site.
+
+For Khoi's client work (e.g. a lecturer's academic portfolio): read-only FE, EN default + VI toggle, multi-page, moderate motion, run on localhost first, deploy later (Vercel). For a single `index.html` with GSAP/Lenis use `gsap-lenis-single-file-site` instead; its QA harness (`scripts/qa_harness.py`) is reused here.
+
+Support files:
+- `references/react-vite-scaffold.md`: folder tree, i18n loader, key-parity script, Tailwind v4 tokens, ESLint flat config, routing/deploy notes.
+- `references/client-assets.md`: logo background removal + favicon set, CV docx -> PDF via Word, reading client PDFs, copyright check, palette contrast table.
+- `references/content-evidence-audit.md`: read-only audit of site text vs CV and evidence files vs the client's Evidence Checklist, incl. privacy sweep of `public/`.
+- `references/discovery-kit.md`: 1–2 hour client discovery kit — printable A4 PDF + editable `.docx/.doc` workbook, 12-frame demo board, real-site reference board, flat `figma-board.svg` plus per-frame `editable-svg/` frames, 120-minute run sheet, tech-to-behaviour translation, print/export pitfalls.
+
+## Workflow
+1. **Read every attachment first** (CV docx, PDFs, palette screenshots, logos), then summarise what you have and judge whether it is enough. Khoi wants this before any code.
+2. **Ask focused questions in one batch, each with your recommended default** (numbered so he can answer "1/ ok, 5/ ..."). Cover: audience/purpose, which CV sections go where, palette roles, dark sections, languages, fonts, photo, which email/phone to show, CV download file, evidence links, repo + deploy target, page list. Use `clarify` with choices when options are discrete. Do not ask what the documents already answer.
+   - **Live client discovery:** turn the batch into a 3-tier question bank — 10-minute must-ask (5 questions that change the layout), 30-minute set, and async/later — with a recommended default for every question and a one-page cheat sheet beside the full bank. Ask **same site or new site?** first when the purpose changes (academic IU/PhD portfolio -> product marketing). Decide website vs web-app by behaviour (login, cart, payment, order admin, course rubric), never by the client's wording; a dropdown of child pages is IA, not an app feature.
+   - **Products owned by other companies:** ask for written permission for names, logos and photos before designing product cards; default to anonymised case studies ("global retailer") until consent exists. Treat palette **colours** as fixed but palette **roles** (background / text / CTA / accent) as open, and put contrast numbers in front of the client (lime `#30D848` on white is 1.9:1; navy on lime is 8.43:1).
+   - **1–2 hour live meeting:** ship a **discovery kit**, not a question list — printable A4 PDF + editable `.docx`/`.doc` workbook (5 critical + ~30 follow-ups, defaults, note lines), 12-frame figure board (3 nav + 3 home + catalogue/detail/about/palette/components/sitemap), 2-page real-site reference board, and a `figma-board.svg` one-drag board plus per-frame `editable-svg/` and PNGs. If the user says “.doc”, ship the editable Word twin, not PDF only. Full recipe, commands, frame set and pitfalls: `references/discovery-kit.md`.
+3. **Palette gate:** compute WCAG contrast for every text/background pair before assigning 60/30/10 roles (see `references/client-assets.md`). A neon accent never carries text on white; give it the 10% (bars, dots, underline, progress) and use a darkened shade for green text. Flag mismatched hex vs RGB values in the client's palette.
+4. **Content from the CV, truthfully:** keep only the requested sections; move the rest to an "Other" page rather than deleting when asked. Never invent facts about a real person; derived numbers (e.g. "13 courses") must be countable from the source. Fix obvious typos in the web copy and tell Khoi so the client can fix the source.
+5. **Scaffold** per `references/react-vite-scaffold.md`. No visible string hard-coded in components: one JSON per page per language, `common.json` for shared UI. Language-neutral data (contact, nav, file URLs) in `src/config/site.js`; missing assets are empty strings there and the UI shows a branded placeholder / disabled button until filled.
+6. **Gates before showing:** `npm run lint`, `npm run check:i18n`, `npm run build` (if `eslint`/`vite` is "not recognized", `node_modules` is missing: run `npm ci` from the lockfile and tell Khoi); then dev server + harness: every route x EN/VI at 1440 and 390 (errors, 4xx, overflowX, one h1), screenshot sheets you actually look at, live language switch (h1, `<html lang>`, title, localStorage), reduced motion leaves no hidden text.
+7. **Deliver:** commit locally (Khoi pushes with GitKraken; never push). Report: how to run, the folder tree with "where to look when X breaks", motion list, decisions you made for him to check, placeholders still waiting (file + key to edit), caveats. Clean scratch files.
+
+## Motion set that fits an academic/professional profile
+Page transition (fade + 10px), scroll reveal with small stagger, count-up stats, sliding nav underline and language pill slide (animate measured `x`/`width`, not `layoutId`; see Pitfalls), header shrink on scroll, accent reading-progress bar, timeline line draw, card lift + top accent bar, animated filter chips (`AnimatePresence mode="popLayout"`), accordion, copy-citation feedback, back-to-top. Always `MotionConfig reducedMotion="user"`. No video backgrounds, heavy parallax, scroll hijack or custom cursors.
+
+## Reskinning a downloaded template as Khoi's own portfolio
+Khoi drops a template folder (React/Vite/Tailwind, one big component file) and asks for his content plus a playful effect (e.g. a creature following the cursor). The "no custom cursors" rule above is for academic/client profiles only; for his own showcase he chooses.
+1. **Inventory before asking:** `package.json`, README, the component's section list (`grep -n '<section'`), and every external URL. Assets often hide behind one base constant (`assetBase + id + ".webp"`): grep `img(` calls to list the real files. Fonts may already be base64-embedded (no download needed) but still check they carry Vietnamese glyphs before reusing them for VI copy.
+2. **License split:** MIT covers the code; images are not clearly covered. Author portraits and "client" testimonials are someone else's identity: replace the portrait with his photo and drop or replace fake testimonials (propose a skills section).
+3. **One clarify form:** when/how the effect triggers, its look, page content, asset handling. Then build the effect as a **standalone mockup first** (scratch HTML), not inside the template.
+4. **Verify the mockup like a user before showing it:** `browser_exec` -> `new_tab(file:///...)`, inject a `window.error` collector, drive `Input.dispatchMouseEvent mouseMoved` along a curve, then look at the screenshot. Judge the look honestly and iterate once if it reads wrong (a chain of circles with spikes reads as a centipede). Show it with `::preview` and list tunables. Canvas recipe: `references/cursor-creature-effect.md`.
+5. **Ask for real content** (photo, 3-6 projects with links, public contact); never invent projects. If he says "ok" without sending it, integrate with only facts you are sure of and leave visible placeholders (email `...@cap-nhat-sau.vn`, monogram avatar) listed in the report; never deploy with placeholders.
+6. **Integrate on a copy:** `tar --exclude=node_modules -cf - . | (cd ../<copy> && tar -xf -)`, `npm install`, assets into `public/assets/` and point the base constant there (`"/assets/"`). Mount the effect as its own component next to the template in `App.tsx`. Edit the big component with a Python anchor-replace that asserts exactly one match per string.
+7. **Content audit while swapping copy (template decorations make claims):** grep CSS for `content:'+'`-style suffixes on counters ("05+ terms" turns a true 5 into an inflated claim), swap the clock timezone (`Asia/Ho_Chi_Minh`), nav labels, footer, `<title>`/`lang`/favicon letter. When removing a section whose data drives an interval (testimonial autoplay with `% quotes.length`), guard the empty array. Replace someone else's work images with generated gradient cards carrying the project name, not with their pictures. Describe projects only with facts you know; a plausible guess about what a project is about is still invented. Finally assert in the browser that no author or "Client N" text remains (`/author|client \d/i.test(document.body.innerText)`).
+8. **Verify the build like a user:** `tsc --noEmit`, `npm run build`, `npx vite preview --port <free> --strictPort` in background, then one `browser_exec` call PER section (scroll to `getBoundingClientRect().top+scrollY`, move the mouse, `capture_screenshot`): only the last screenshot of a call is attached, so batching sections hides all but one. Collect `window.error` and images with `naturalWidth===0`. Deploy `dist/` only with his go-ahead (back up the served `index.html` first).
+
+## Redesign after reviewer feedback
+- Work on a new branch (`ui/<topic>`), screenshot every page first and name the concrete problems (empty cards, half-empty hero column, page headers eating a screen) before changing anything.
+- When feedback contradicts the client's own brand kit (e.g. "drop the green"), ask once with options and a recommended middle way (navy + restrained gold accent), then follow the answer.
+- Restructure i18n with a Python script written via write_file (heredocs with apostrophes break the terminal tool); move keys between namespaces from the existing JSON instead of retyping copy, delete old files, run `check:i18n`.
+- Density levers that worked: navy hero with an overlapping stats card, compact page headers (py-10/14), 7/5 two-column sections with a sticky side panel, single-column timeline with period above title, one-row 5-column explore strip, section padding py-12/16.
+- Keep old URLs alive with `<Navigate replace>` redirects when renaming routes.
+- Long VI nav labels can wrap the brand: `whitespace-nowrap shrink-0` on the brand and hide secondary brand text at the breakpoint where the full nav shows; measure brand height at 1280/1440 in VI.
+- Evidence checklist codes (B1, E-01, letter keys on filter tabs, "Checklist code" tooltips) are internal indexing: keep them in data (`item.code` as React key / file lookup) but do not render them on the public site. Evidence filter defaults to "All".
+
+## Fix passes from screenshot feedback
+1. Map each bullet to file + i18n key with one grep batch (`grep -rn "<visible text>" src/i18n` → key → `grep -rn "<key>" src`), so every request is located before editing.
+2. Removing a visible string: delete the JSX **and** the key in every locale (`en` + `vi`), then `npm run check:i18n`; orphaned keys drift.
+3. Adding a unit to a count ("Tier 1 · 7 courses"): reuse the existing count key (e.g. `t('courses.total', { count })`) instead of a new string, so EN/VI wording stays identical to the badge.
+4. Before removing a "placeholder" box, check whether it can render at all (e.g. count items with no images in `EVIDENCE_FILES`); if never shown, the user means something else visible (tooltip, badge).
+5. Verify in the browser per language: `vite build` + `npx vite preview --port <free> --strictPort`, `browser_exec(local=true)`, set `localStorage.setItem('lang','vi')` then reload; assert text via `js()` and look at screenshots. Stop the preview afterwards (find PID with `netstat -ano | grep :<port>`, then `taskkill /PID <pid> /F` — single slashes in git-bash).
+6. Report per bullet, list anything ambiguous left untouched, and give a ready commit title + body for GitKraken.
+
+## Adding a content record + evidence card from attachments
+Khoi sends raw copy (CV-style line + a sentence) plus photos/screenshots and asks for a page record and/or an Evidence card.
+1. **Place the record where its shape fits** (period / role / org / text -> the appointments timeline), next to its related sibling (e.g. under the main FPT entry), and say where you put it.
+2. **Trim the copy to the site voice:** third person without pronouns ("First Entrepreneurship class. At ..."), not "my"; reuse existing formats (`Summer 2022` like the awards list rather than `SU'2022`, dates `dd/mm/yyyy`). Write EN and VI together.
+3. **Evidence code:** read the checklist docx and take the next free code in the letter group (codes are internal, never rendered). Insert the item right after its same-type siblings.
+4. **Map attachments before converting:** they arrive in message order; confirm each file by size/aspect (phone screenshots 1179x2556, iPhone photos 2560x1920) and a cheap Pillow colour heuristic, or one contact sheet. Write the mapping down in text at once, since screenshots can drop out of context.
+5. **Images:** Pillow -> JPG quality ~84, progressive, long edge <= 1920 (keep tall chat screenshots at full size so the text stays legible), into `public/img-evidence/<L>-x/<code>/` with descriptive kebab-case names. Order them as a story: group/lead photo first, then the activity (pitch slides), then chats/certificates.
+6. **Edit i18n JSON safely:** first check `json.dumps(d, ensure_ascii=False, indent=2)` equals the file (CRLF normalised); if so load -> insert -> dump, restoring CRLF and the trailing newline. Add the `EVIDENCE_FILES` entry in `src/config/site.js` with an anchor-replace that asserts exactly one match.
+7. **Card text claims only what the images show** (who, what, date, the recognition named in the certificate); details may cite the chat timestamp, not invented outcomes.
+8. **Privacy flag in the report:** chat screenshots carry colleagues' names, avatars and private conversations, and certificates name senders. Add them as asked, then ask whether to blur names/avatars before publishing; also flag any internal doc (checklist) still sitting in `public/`.
+9. **Verify per language with DOM asserts** (`js()`): the timeline row text, the filter-tab counts, the card text, and in the modal `thumbs` count with `naturalWidth > 0` for every image.
+
+## Pitfalls
+- **"No heavy animation" is not a motion spec:** ask for concrete choices (none / fade / scroll reveal / page transition / card hover), then set a 150–250 ms budget and respect `prefers-reduced-motion`; do not promise "beautiful animation" the client did not ask for.
+- **Fixed-height HTML artboards clip silently:** measure `scrollHeight` for every `.frame` with `browser_exec` and set its height to the measured value before screenshotting; `overflow:hidden` turns a 3,000px page into a plausible 2,000px crop instead of failing.
+- **`%` in generated HTML and raw `&` in SVG break rendering:** Python `%`-formatting chokes on CSS percentages (`100%`), so use `.replace("{{TOKENS}}")`; escape SVG text with `html.escape()` and validate with ElementTree. Raw `&` makes Figma/Chrome stop at the first entity error.
+- **`loading="lazy"` makes image QA lie:** remove it from gallery/print HTML and assert every `img` has `naturalWidth > 0`; lazy images below the fold legitimately report broken.
+- **Never promise direct Figma writes; do ship editable vector SVGs when asked.** Figma desktop has no public API for creating nodes in an open file. For a demo, export a 4×3 `figma-board.svg` (base64 thumbnails) plus PNGs and say “drag this in”. For editing, generate one **per-frame** SVG with vector `<text>`/`<rect>`/`<g>`, Inter font, and placeholder image rectangles; drag the `.svg` itself (not Place Image), which Figma turns into editable text/shape layers. This is not auto-layout/components — say so, and test one frame before promising the whole set.
+- **`layoutId` in a sticky header breaks after scrolling:** motion measures in page coordinates, so when a language switch changes page height and `scrollY` clamps/anchors, the nav underline / language pill fly in vertically (`layoutRoot` does not fix it). Animate `x`/`width` measured inside the container (offsetLeft + ResizeObserver), or a `%` x in an equal-width grid. Reproduce by sampling `getBoundingClientRect().y` per rAF after the switch, at the bottom of the page.
+- **Never key animated list items by translated text** (`key={item.title}`, `key={group.tier}`): switching language changes the key, React remounts the item and its scroll-reveal replays (only on items whose text differs between EN/VI). Use a stable id or the index for static i18n lists. Verify by checking the DOM nodes are identical before/after the switch.
+- **Breakpoint spec from Khoi:** mobile default, `md` 768, `lg` 1024, `xl` 1280 only. In Tailwind v4 set `--breakpoint-*: initial` + those three in `@theme`, then convert every `sm:` to `md:` (watch elements that already have both).
+- **Vietnamese typography:** default to **Be Vietnam Pro** (Google Fonts, built for stacked Vietnamese diacritics, neutral/professional for EN too) for bilingual EN/VI academic sites; Montserrat-style geometric fonts render VI diacritics poorly. Install `@fontsource/be-vietnam-pro` and import only the weights used (grep `font-(medium|semibold|bold|extrabold)` first; usually 400–800), set `--font-sans: "Be Vietnam Pro", ...` in `@theme`; confirm with `document.fonts.check('700 16px "Be Vietnam Pro"','ệ')`. Tell Khoi to rerun `npm install` and restart his dev server after a package swap.
+- **CRLF files:** the repo may use CRLF, so multi-line `patch` old_strings miss. Edit via a Python helper that reads with `newline=''`, normalises to `\n`, asserts each old string occurs exactly once, replaces, restores CRLF, then writes; check which earlier patches already applied before re-running.
+- **Rules injected into a template's CSS string lose to its later rules:** prepending `.cr-gen{background:...}` is overridden by the template's own `.cr-row-img{background:#111}` further down. Use a compound selector (`.cr-row-img.cr-gen`) instead of reordering the template's CSS.
+- **Class conflicts:** a `cn()` that only joins strings lets `bg-white` beat a caller's `bg-navy` (stylesheet order decides), so dark cards render white. Use `tailwind-merge` in `cn()` from the start.
+- **Card grid holes:** 5 items in a 3-column grid leaves a gap; use a 6-column grid with the first two items `col-span-3` and the rest `col-span-2`.
+- **Long abstracts on mobile** become a wall of text: `line-clamp-6 md:line-clamp-none` + a Show more toggle with `aria-expanded`.
+- **Copyrighted documents:** before hosting a client's PDF (proceedings, paper), read its copyright page; if republication needs publisher consent, show abstract/metadata/citation and link the publisher instead, and say so.
+- **Brand mark vs personal name:** when the client sends an organisation logo for a personal site, ask whether it replaces the name or sits beside it; default to mark + personal name.
+- **Evidence and documents in `public/` are public:** before adding scans, strip or blur DOB, IDs, transcripts, bonus emails and third-party names, and keep source docx/pptx/HEIC and internal checklists out of `public/` and out of a public repo.
+- **Session handoff:** keep a `PROJECT_HISTORY.md` in the repo root (goal, sources, pages, palette, timeline, open items, env pitfalls, verify recipe) and point to it from README; update it when finishing work. Writing AGENTS.md/CLAUDE.md needs explicit user approval, so ask instead of retrying.
+- **Absolute share URLs** (og:image, README live link) depend on the final repo/host; confirm before hard-coding, and re-check after the user moves folders between repos (GitHub Pages returns 404 until Pages is enabled).
