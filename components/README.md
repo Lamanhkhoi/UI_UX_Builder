@@ -37,6 +37,10 @@ Màu trong component **chỉ dùng biến vai trò** (`--text`, `--accent`, `--b
 | neutral | overlay | [dropdown-menu](neutral/overlay/dropdown-menu/) | đợt 3: arrow/Home/End, typeahead, Escape, 1 menu/lúc | chưa dùng (bài học) |
 | neutral | overlay | [tooltip](neutral/overlay/tooltip/) | đợt 3: delay hover 400ms, focus tức thì, lật 4 hướng | chưa dùng (bài học) |
 | neutral | navigation | [tabs](neutral/navigation/tabs/) | đợt 3: roving tabindex, arrow/Home/End, 2 variant | chưa dùng (bài học) |
+| neutral | data-display | [card](neutral/data-display/card/) | đợt 4: tĩnh/link/button/flat, media 16:9, cắt 2/3 dòng | chưa dùng (bài học) |
+| neutral | data-display | [table](neutral/data-display/table/) | đợt 4: sort 3 bước + aria-sort, empty, chọn dòng, cuộn trong khung | chưa dùng (bài học) |
+| neutral | feedback | [skeleton](neutral/feedback/skeleton/) | đợt 4: 5 shape, shimmer 1.6s, aria-busy, lệch 0px khi dữ liệu về | chưa dùng (bài học) |
+| neutral | feedback | [toast](neutral/feedback/toast/) | đợt 4: tối đa 3, pause khi hover/focus, role theo mức | chưa dùng (bài học) |
 
 **Xem tất cả trong một trang: [`gallery.html`](gallery.html)** — foundations (contrast đo tại chỗ) → components → do/don't, có toggle light/dark. Chạy kiểm toàn bộ: `cd tools/a11y-check && npm run verify` (render + tràn 3 mốc + axe WCAG 2.1 AA).
 

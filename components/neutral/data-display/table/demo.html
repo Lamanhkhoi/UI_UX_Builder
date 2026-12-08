@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>table — demo</title>
+<!--
+  Tự viết lại từ shadcn/ui table (MIT, commit c666d3c) + pattern aria-sort.
+  Điểm chính: aria-sort nằm trên <th>, nút sort nằm TRONG <th>, wrapper cuộn ngang
+  thay vì để cả trang tràn ở 375px.
+-->
+<link rel="stylesheet" href="../../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="../badge/styles.css">
+<link rel="stylesheet" href="../../action/button/styles.css">
+<style>
+  body { margin: 0; padding: 32px 20px 60px; background: var(--bg); color: var(--text);
+         font-family: Inter, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; line-height: 1.55; }
+  .page { max-width: 900px; margin: 0 auto; display: grid; gap: 22px; }
+  h1 { font-size: 20px; margin: 0; }
+  p.lead { margin: 0; color: var(--text-muted); font-size: 14px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); margin: 0; font-weight: 600; }
+  section { display: grid; gap: 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--bg-subtle); padding: 1px 5px; border-radius: 4px; }
+  .note { font-size: 12px; color: var(--text-muted); margin: 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header style="display:grid;gap:6px">
+    <h1>table</h1>
+    <p class="lead">Bấm tiêu đề cột để sắp xếp (lần 3 = bỏ sắp xếp). Số căn phải, <code>tabular-nums</code>. Bảng cuộn trong khung, trang không tràn.</p>
+  </header>
+
+  <section>
+    <div class="row">
+      <button class="ui-btn" data-variant="outline" data-size="sm" id="toggle-density">Đổi mật độ</button>
+      <button class="ui-btn" data-variant="ghost" data-size="sm" id="clear">Giả lập rỗng</button>
+      <span class="note" id="sorted-note"></span>
+    </div>
+
+    <div class="ui-table-wrap">
+      <table class="ui-table" id="tbl">
+        <caption>Công thức của nhóm · 6 mục</caption>
+        <thead>
+          <tr>
+            <th scope="col" aria-sort="none" data-key="name" data-type="string">
+              <button class="ui-table__sort" type="button">Công thức <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 9.5v-7M3.2 5.3 6 2.5l2.8 2.8"/></svg></button>
+            </th>
+            <th scope="col" aria-sort="none" data-key="time" data-type="number" data-align="end">
+              <button class="ui-table__sort" type="button">Thời gian <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 9.5v-7M3.2 5.3 6 2.5l2.8 2.8"/></svg></button>
+            </th>
+            <th scope="col" data-key="level">Độ khó</th>
+            <th scope="col" aria-sort="none" data-key="updated" data-type="string">
+              <button class="ui-table__sort" type="button">Cập nhật <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 9.5v-7M3.2 5.3 6 2.5l2.8 2.8"/></svg></button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr aria-selected="true"><td>Bún chả Hà Nội</td><td data-align="end">25</td><td><span class="ui-badge" data-variant="secondary">Trung bình</span></td><td>2 ngày trước</td></tr>
+          <tr><td>Phở bò</td><td data-align="end">180</td><td><span class="ui-badge" data-variant="danger">Khó</span></td><td>5 ngày trước</td></tr>
+          <tr><td>Trứng chiên</td><td data-align="end">5</td><td><span class="ui-badge" data-variant="success">Dễ</span></td><td>hôm nay</td></tr>
+          <tr><td>Gỏi cuốn</td><td data-align="end">20</td><td><span class="ui-badge" data-variant="secondary">Trung bình</span></td><td>1 tuần trước</td></tr>
+          <tr><td>Cá kho tộ</td><td data-align="end">60</td><td><span class="ui-badge" data-variant="danger">Khó</span></td><td>3 ngày trước</td></tr>
+          <tr><td>Canh chua</td><td data-align="end">15</td><td><span class="ui-badge" data-variant="success">Dễ</span></td><td>hôm qua</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Dòng đầu có <code>aria-selected="true"</code> — vạch 3px bên trái cho biết đang chọn, không chỉ đổi màu nền.</p>
+  </section>
+
+  <section>
+    <h2>Trạng thái rỗng</h2>
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <thead>
+          <tr><th scope="col">Công thức</th><th scope="col" data-align="end">Thời gian</th></tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="2">
+            <div class="ui-table__empty">
+              <strong>Chưa có công thức nào</strong>
+              Thêm công thức đầu tiên để bắt đầu nhật ký nấu ăn.
+            </div>
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+  const tbl = document.getElementById('tbl');
+  const wrap = tbl.closest('.ui-table-wrap');
+  const noteEl = document.getElementById('sorted-note');
+  const tbody = tbl.tBodies[0];
+  const originalOrder = Array.from(tbody.rows);   // để lần bấm thứ 3 trả về thứ tự gốc
+
+  function valueOf(row, key, type) {
+    const idx = Array.from(row.cells).findIndex((_, i) => tbl.tHead.rows[0].cells[i].dataset.key === key);
+    const raw = row.cells[idx]?.textContent.trim() ?? '';
+    if (type === 'number') return Number(raw);
+    return raw;
+  }
+
+  function sortBy(th) {
+    const key = th.dataset.key;
+    const type = th.dataset.type || 'string';
+    const current = th.getAttribute('aria-sort');
+    const next = current === 'none' ? 'ascending' : current === 'ascending' ? 'descending' : 'none';
+
+    // một bảng chỉ có 1 cột đang sắp xếp
+    Array.from(tbl.tHead.rows[0].cells).forEach((c) => {
+      if (c.dataset.key) c.setAttribute('aria-sort', 'none');
+    });
+    th.setAttribute('aria-sort', next);
+
+    let rows;
+    if (next === 'none') {
+      rows = originalOrder.slice();
+      noteEl.textContent = 'Thứ tự gốc';
+    } else {
+      rows = Array.from(tbody.rows).sort((a, b) => {
+        const va = valueOf(a, key, type), vb = valueOf(b, key, type);
+        const r = type === 'number' ? va - vb : String(va).localeCompare(String(vb), 'vi', { numeric: true });
+        return next === 'ascending' ? r : -r;
+      });
+      noteEl.textContent = 'Đang sắp xếp theo “' + th.textContent.trim().split(' ')[0] + '” '
+        + (next === 'ascending' ? 'tăng dần' : 'giảm dần');
+    }
+    rows.forEach((r) => tbody.appendChild(r));
+  }
+
+  tbl.tHead.addEventListener('click', (e) => {
+    const btn = e.target.closest('.ui-table__sort');
+    if (!btn) return;
+    sortBy(btn.closest('th'));
+  });
+
+  document.getElementById('toggle-density').addEventListener('click', () => {
+    tbl.dataset.density = tbl.dataset.density === 'compact' ? 'default' : 'compact';
+  });
+
+  document.getElementById('clear').addEventListener('click', () => {
+    if (!tbody.rows.length || tbody.querySelector('.ui-table__empty')) return;
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td colspan="4"><div class="ui-table__empty"><strong>Không còn công thức nào</strong>Thêm công thức mới để tiếp tục.</div></td>';
+    tbody.replaceChildren(tr);
+    noteEl.textContent = 'Đã xoá hết (trạng thái rỗng)';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>card — demo</title>
+<link rel="stylesheet" href="../../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="../badge/styles.css">
+<style>
+  body { margin: 0; padding: 32px 20px 60px; background: var(--bg); color: var(--text);
+         font-family: Inter, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; line-height: 1.55; }
+  .page { max-width: 1000px; margin: 0 auto; display: grid; gap: 24px; }
+  h1 { font-size: 20px; margin: 0; }
+  p.lead { margin: 0; color: var(--text-muted); font-size: 14px; }
+  section { display: grid; gap: 12px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); margin: 0; font-weight: 600; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--bg-subtle); padding: 1px 5px; border-radius: 4px; }
+  .note { font-size: 12px; color: var(--text-muted); margin: 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header style="display:grid;gap:6px">
+    <h1>card</h1>
+    <p class="lead">Ba loại: tĩnh · là link (bấm được) · flat. Media <code>aspect-ratio 16/9</code>, tiêu đề cắt 2 dòng, mô tả 3 dòng.</p>
+  </header>
+
+  <section>
+    <h2>Lưới tự co (auto-fill, không media query)</h2>
+    <div class="ui-card-grid">
+      <!-- 1. card tĩnh -->
+      <article class="ui-card">
+        <div class="ui-card__media" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        </div>
+        <div class="ui-card__body">
+          <span class="ui-card__eyebrow">Bún · 25 phút</span>
+          <h3 class="ui-card__title">Bún chả Hà Nội</h3>
+          <p class="ui-card__desc">Thịt nướng than hoa, nước chấm chua ngọt, ăn cùng bún và rau sống.</p>
+        </div>
+        <div class="ui-card__footer">
+          <span>Nguyễn Anh Khôi</span>
+          <span class="ui-badge" data-variant="secondary" data-size="sm">Dễ</span>
+        </div>
+      </article>
+
+      <!-- 2. card là link (vào tab order) -->
+      <a class="ui-card" href="#link-card" data-interactive="true">
+        <div class="ui-card__media" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>
+        </div>
+        <div class="ui-card__body">
+          <span class="ui-card__eyebrow">Gợi ý</span>
+          <h3 class="ui-card__title">Thêm công thức mới</h3>
+          <p class="ui-card__desc">Tạo công thức từ nguyên liệu đang có trong bếp.</p>
+        </div>
+        <div class="ui-card__footer"><span>Mở trình tạo</span><span aria-hidden="true">→</span></div>
+      </a>
+
+      <!-- 3. card flat -->
+      <div class="ui-card" data-variant="flat">
+        <div class="ui-card__body">
+          <span class="ui-card__eyebrow">Mẹo</span>
+          <h3 class="ui-card__title">Ướp thịt 20 phút là đủ</h3>
+          <p class="ui-card__desc">Ướp lâu hơn trong tủ lạnh làm thịt ra nước, nướng bị khô.</p>
+        </div>
+        <div class="ui-card__footer"><span>Cập nhật 2 ngày trước</span></div>
+      </div>
+    </div>
+    <p class="note">Card thứ 2 bấm được nên hover đổi viền sang <code>--border-strong</code> (4.83:1) và dịch lên 2px; Tab vào sẽ thấy focus ring. Card tĩnh không hover — nó không phải control.</p>
+  </section>
+
+  <section>
+    <h2>Nội dung xấu: tiêu đề rất dài + mô tả dài</h2>
+    <div class="ui-card-grid">
+      <article class="ui-card">
+        <div class="ui-card__media" aria-hidden="true"></div>
+        <div class="ui-card__body">
+          <span class="ui-card__eyebrow">Thử cắt dòng</span>
+          <h3 class="ui-card__title">Cách nấu bún chả Hà Nội chuẩn vị ngoài hàng cho cả gia đình bốn người ăn trong ngày mưa</h3>
+          <p class="ui-card__desc">Mô tả dài: thịt ba chỉ thái miếng vừa ăn, ướp với nước mắm, đường, tiêu, hành tím băm nhuyễn trong ít nhất hai mươi phút. Nướng trên than hoa đến khi cháy cạnh. Pha nước chấm gồm nước mắm, đường, giấm, tỏi, ớt, thêm chút đu đủ xanh thái lát. Ăn kèm bún rối, rau sống và nem chua rán nếu thích.</p>
+        </div>
+        <div class="ui-card__footer"><span>Nguyễn Anh Khôi</span></div>
+      </article>
+    </div>
+    <p class="note">Cắt 2 dòng tiêu đề / 3 dòng mô tả giữ lưới card đều chiều cao. Nếu cho phép dài vô hạn, mỗi card một chiều cao và lưới so le.</p>
+  </section>
+</div>
+</body>
+</html>

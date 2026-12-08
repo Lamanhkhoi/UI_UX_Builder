@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toast — demo</title>
+<!--
+  Tự viết lại (shadcn dùng sonner, ở đây tự viết). Điểm a11y:
+  role="status" cho thông báo thường, role="alert" cho lỗi; tạm dừng đếm giờ khi hover/focus.
+-->
+<link rel="stylesheet" href="../../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="../../action/button/styles.css">
+<style>
+  body { margin: 0; padding: 32px 20px 60px; background: var(--bg); color: var(--text);
+         font-family: Inter, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; line-height: 1.55; }
+  .page { max-width: 760px; margin: 0 auto; display: grid; gap: 22px; }
+  h1 { font-size: 20px; margin: 0; }
+  p.lead { margin: 0; color: var(--text-muted); font-size: 14px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .box { border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+  .box h2 { font-size: 13px; margin: 0; color: var(--text-muted); font-weight: 500; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--bg-subtle); padding: 1px 5px; border-radius: 4px; }
+  .hint { font-size: 12px; color: var(--text-muted); margin: 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header style="display:grid;gap:6px">
+    <h1>toast</h1>
+    <p class="lead">Tối đa 3 · auto-dismiss 5s (8s nếu có nút hành động) · <b>tạm dừng khi hover hoặc Tab vào</b> · <code>role</code> đổi theo mức.</p>
+  </header>
+
+  <div class="box">
+    <h2>Bắn thử</h2>
+    <div class="row">
+      <button class="ui-btn" data-variant="default" data-size="md" data-toast="success">Đã lưu (success)</button>
+      <button class="ui-btn" data-variant="outline" data-size="md" data-toast="info">Đang đồng bộ (info)</button>
+      <button class="ui-btn" data-variant="destructive" data-size="md" data-toast="danger">Lỗi mạng (danger)</button>
+      <button class="ui-btn" data-variant="ghost" data-size="md" data-toast="action">Có nút hành động</button>
+      <button class="ui-btn" data-variant="ghost" data-size="md" id="burst">Bắn 5 cái (kiểm giới hạn 3)</button>
+    </div>
+    <p class="hint">Rê chuột lên toast để thấy thanh thời gian dừng lại. Tab vào nút X cũng dừng.</p>
+  </div>
+
+  <div class="box">
+    <h2>Khi nào dùng toast, khi nào không</h2>
+    <p class="hint"><b>Dùng:</b> kết quả của hành động vừa làm (đã lưu, đã gửi, mất kết nối tạm thời) — người dùng không cần làm gì thêm.<br>
+    <b>Không dùng:</b> lỗi cần sửa (dùng alert trong form) · thông tin phải đọc lại (dùng banner) · quyết định cần xác nhận (dùng dialog).<br>
+    Toast tự biến mất — bất cứ thứ gì người dùng <em>phải</em> đọc thì không được đặt trong toast.</p>
+  </div>
+</div>
+
+<div class="ui-toast-region" role="region" aria-label="Thông báo" id="region"></div>
+
+<script>
+  const region = document.getElementById('region');
+  const MAX = 3;
+  const ICONS = {
+    info: 'M12 8h.01M11 12h1v4h1',
+    success: 'm5 12 4 4L19 6',
+    danger: 'M12 8v5M12 16h.01',
+  };
+  const PRESETS = {
+    success: { title: 'Đã lưu công thức', desc: 'Bún chả Hà Nội đã vào bộ sưu tập của bạn.' },
+    info: { title: 'Đang đồng bộ', desc: 'Thay đổi sẽ lên máy chủ trong vài giây.' },
+    danger: { title: 'Mất kết nối', desc: 'Không gửi được thay đổi. Thử lại khi có mạng.', duration: 8000 },
+    action: { title: 'Đã xoá công thức', variant: 'info', action: { label: 'Hoàn tác' }, duration: 8000 },
+  };
+
+  function addToast(preset) {
+    const cfg = typeof preset === 'string' ? { ...PRESETS[preset], variant: preset === 'action' ? 'info' : preset } : preset;
+    const duration = cfg.duration ?? (cfg.action ? 8000 : 5000);
+    const el = document.createElement('div');
+    el.className = 'ui-toast';
+    el.dataset.variant = cfg.variant || 'info';
+    el.setAttribute('role', cfg.variant === 'danger' ? 'alert' : 'status');
+    el.setAttribute('aria-live', cfg.variant === 'danger' ? 'assertive' : 'polite');
+    el.style.setProperty('--toast-duration', duration + 'ms');
+    el.innerHTML =
+      '<span class="ui-toast__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="' + (ICONS[cfg.variant] || ICONS.info) + '"/></svg></span>' +
+      '<div class="ui-toast__main"><span class="ui-toast__title"></span>' +
+      (cfg.desc ? '<span class="ui-toast__desc"></span>' : '') +
+      (cfg.action ? '<button type="button" class="ui-toast__action"></button>' : '') + '</div>' +
+      '<button type="button" class="ui-toast__close" aria-label="Đóng thông báo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
+      '<span class="ui-toast__timer" aria-hidden="true"></span>';
+
+    el.querySelector('.ui-toast__title').textContent = cfg.title;
+    if (cfg.desc) el.querySelector('.ui-toast__desc').textContent = cfg.desc;
+    if (cfg.action) {
+      const btn = el.querySelector('.ui-toast__action');
+      btn.textContent = cfg.action.label;
+      btn.addEventListener('click', () => dismiss(el));
+    }
+
+    region.appendChild(el);
+    // giới hạn 3: cái cũ nhất rời ngay (không animate để không xếp hàng chờ)
+    while (region.children.length > MAX) region.firstElementChild.remove();
+
+    // đếm giờ: dùng setTimeout + pause bằng cách lưu thời điểm
+    let remaining = duration;
+    let started = Date.now();
+    let timer = null;
+    const tick = () => {
+      started = Date.now();
+      timer = setTimeout(() => dismiss(el), remaining);
+    };
+    const pause = () => {
+      if (timer === null) return;
+      clearTimeout(timer);
+      timer = null;
+      remaining -= Date.now() - started;
+      el.dataset.paused = 'true';
+    };
+    const resume = () => {
+      if (timer !== null || remaining <= 0) return;
+      delete el.dataset.paused;
+      tick();
+    };
+    tick();
+    el.addEventListener('mouseenter', pause);
+    el.addEventListener('mouseleave', resume);
+    el.addEventListener('focusin', pause);
+    el.addEventListener('focusout', (e) => { if (!el.contains(e.relatedTarget)) resume(); });
+    el.querySelector('.ui-toast__close').addEventListener('click', () => dismiss(el));
+  }
+
+  function dismiss(el) {
+    if (el.dataset.state === 'closing') return;
+    el.dataset.state = 'closing';
+    setTimeout(() => el.remove(), 150);
+  }
+
+  document.querySelectorAll('[data-toast]').forEach((btn) => {
+    btn.addEventListener('click', () => addToast(btn.dataset.toast));
+  });
+
+  document.getElementById('burst').addEventListener('click', () => {
+    for (let i = 1; i <= 5; i++) {
+      addToast({ title: 'Thông báo #' + i, variant: 'info', desc: 'Bắn liên tiếp để thấy giới hạn ' + MAX + ' cái.' });
+    }
+  });
+</script>
+</body>
+</html>

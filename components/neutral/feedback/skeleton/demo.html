@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>skeleton — demo</title>
+<!--
+  Tự viết lại từ shadcn/ui skeleton (MIT, commit c666d3c) + nguyên tắc CLS.
+  Điểm cần thấy: skeleton phải CÙNG KÍCH THƯỚC với nội dung thật, nếu không
+  dữ liệu về là cả trang nhảy. Demo đo chiều cao trước/sau để chứng minh.
+-->
+<link rel="stylesheet" href="../../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="../../data-display/card/styles.css">
+<link rel="stylesheet" href="../../action/button/styles.css">
+<style>
+  body { margin: 0; padding: 32px 20px 60px; background: var(--bg); color: var(--text);
+         font-family: Inter, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; line-height: 1.55; }
+  .page { max-width: 900px; margin: 0 auto; display: grid; gap: 24px; }
+  h1 { font-size: 20px; margin: 0; }
+  p.lead { margin: 0; color: var(--text-muted); font-size: 14px; }
+  section { display: grid; gap: 12px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); margin: 0; font-weight: 600; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--bg-subtle); padding: 1px 5px; border-radius: 4px; }
+  .grid2 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .row { display: flex; gap: 12px; align-items: center; }
+  .avatar-row { display: flex; gap: 12px; align-items: center; padding: 10px 0; }
+  .avatar-row .lines { flex: 1; display: grid; gap: 6px; }
+  .measure { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .measure b { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="page">
+  <header style="display:grid;gap:6px">
+    <h1>skeleton</h1>
+    <p class="lead">Shimmer 1.6s · <code>prefers-reduced-motion</code> thì đứng yên · từng thanh <code>aria-hidden</code>, vùng bọc <code>aria-busy</code>.</p>
+  </header>
+
+  <section>
+    <h2>1 · Skeleton card (media 16/9 + tiêu đề + 3 dòng)</h2>
+    <div class="grid2">
+      <div class="ui-card" id="skel-card" aria-busy="true">
+        <div class="ui-card__media" style="padding:0"><span class="ui-skel" aria-hidden="true" data-shape="media" style="border-radius:0"></span></div>
+        <div class="ui-card__body">
+          <span class="ui-skel" aria-hidden="true" data-shape="title" style="inline-size:80%"></span>
+          <div class="ui-skel-lines">
+            <span class="ui-skel" aria-hidden="true"></span><span class="ui-skel" aria-hidden="true"></span><span class="ui-skel" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="ui-card__footer"><span class="ui-skel" aria-hidden="true" style="inline-size:40%;block-size:10px"></span></div>
+      </div>
+
+      <div class="ui-card" id="real-card" hidden>
+        <div class="ui-card__media" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        </div>
+        <div class="ui-card__body">
+          <span class="ui-card__eyebrow">Bún · 25 phút</span>
+          <h3 class="ui-card__title">Bún chả Hà Nội</h3>
+          <p class="ui-card__desc">Thịt nướng than hoa, nước chấm chua ngọt, ăn cùng bún và rau sống.</p>
+        </div>
+        <div class="ui-card__footer"><span>Nguyễn Anh Khôi</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="ui-btn" data-variant="outline" data-size="md" id="swap">Giả lập dữ liệu về</button>
+      <span class="measure" id="out">Chiều cao khung: <b>—</b></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>2 · Skeleton dòng danh sách (avatar tròn + 2 dòng)</h2>
+    <div id="list-skel">
+      <div class="avatar-row"><span class="ui-skel" aria-hidden="true" data-shape="circle" style="inline-size:36px"></span>
+        <div class="lines"><span class="ui-skel" aria-hidden="true" style="inline-size:45%"></span><span class="ui-skel" aria-hidden="true" style="inline-size:75%"></span></div></div>
+      <div class="avatar-row"><span class="ui-skel" aria-hidden="true" data-shape="circle" style="inline-size:36px"></span>
+        <div class="lines"><span class="ui-skel" aria-hidden="true" style="inline-size:35%"></span><span class="ui-skel" aria-hidden="true" style="inline-size:60%"></span></div></div>
+      <div class="avatar-row"><span class="ui-skel" aria-hidden="true" data-shape="circle" style="inline-size:36px"></span>
+        <div class="lines"><span class="ui-skel" aria-hidden="true" style="inline-size:55%"></span><span class="ui-skel" aria-hidden="true" style="inline-size:70%"></span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3 · Hình dạng</h2>
+    <div class="row" style="flex-wrap:wrap;align-items:flex-end">
+      <div style="display:grid;gap:4px"><span class="ui-skel" aria-hidden="true" data-shape="circle" style="inline-size:40px"></span><span class="measure">circle</span></div>
+      <div style="display:grid;gap:4px;flex:1;min-width:160px"><span class="ui-skel" aria-hidden="true" data-shape="text"></span><span class="measure">text 12px</span></div>
+      <div style="display:grid;gap:4px;flex:1;min-width:160px"><span class="ui-skel" aria-hidden="true" data-shape="title"></span><span class="measure">title 18px</span></div>
+      <div style="display:grid;gap:4px;width:120px"><span class="ui-skel" aria-hidden="true" data-shape="rect" style="block-size:56px"></span><span class="measure">rect</span></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  /* Đo chiều cao trước/sau khi dữ liệu về: đây là toàn bộ lý do tồn tại của skeleton.
+     Nếu lệch > 2px thì lưới sẽ nhảy và người dùng mất chỗ đang đọc. */
+  const skel = document.getElementById('skel-card');
+  const real = document.getElementById('real-card');
+  const out = document.getElementById('out');
+  const h0 = skel.getBoundingClientRect().height;
+  out.innerHTML = 'Chiều cao khung: <b>' + Math.round(h0) + 'px</b> (đang tải)';
+
+  document.getElementById('swap').addEventListener('click', () => {
+    const h1 = skel.getBoundingClientRect().height;
+    skel.hidden = true;
+    real.hidden = false;
+    const h2 = real.getBoundingClientRect().height;
+    out.innerHTML = 'Chiều cao: <b>' + Math.round(h1) + 'px → ' + Math.round(h2) + 'px</b> '
+      + '(lệch ' + Math.round(Math.abs(h2 - h1)) + 'px)';
+  });
+</script>
+</body>
+</html>

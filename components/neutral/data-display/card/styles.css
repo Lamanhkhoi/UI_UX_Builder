@@ -1,0 +1,118 @@
+/* card — khung nội dung dùng lại. Dùng chung cho demo.html và Component.jsx.
+   Màu: CHỈ biến vai trò của colors/neutral-ink/tokens.css.
+
+   Quyết định:
+   - viền dùng --border (1.27:1) vì card là "cấu trúc", không phải control → không cần 3:1.
+     Khi card BẤM ĐƯỢC thì nó thành control → hover đổi sang --border-strong (4.83:1).
+   - media dùng aspect-ratio 16/9: đặt chiều cao cố định sẽ nhảy layout khi ảnh chưa tải.
+   - hover dịch 2px + đổi viền, KHÔNG đổi kích thước: đổi padding/border-width làm
+     lưới card nhảy 1-2px mỗi lần rê chuột. */
+
+.ui-card {
+  --card-r: 12px;
+  --card-pad: 16px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-inline-size: 0;              /* cho phép nằm trong grid/flex mà không tràn */
+  box-sizing: border-box;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
+  overflow: hidden;                /* media bo góc theo card */
+  transition: border-color 150ms, box-shadow 150ms, translate 150ms;
+}
+
+.ui-card[data-variant="flat"] {
+  background: var(--bg-subtle);
+  border-color: transparent;
+}
+
+/* card bấm được: dùng <a> hoặc <button> bọc ngoài, hoặc data-interactive trên card */
+.ui-card[data-interactive="true"] {
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+.ui-card[data-interactive="true"]:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 6px 16px -8px rgba(var(--shadow-color), 0.28);
+  translate: 0 -2px;
+}
+.ui-card[data-interactive="true"]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.ui-card[data-interactive="true"]:active { translate: 0 0; }
+
+.ui-card__media {
+  aspect-ratio: 16 / 9;
+  inline-size: 100%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(120% 120% at 20% 0%, color-mix(in oklab, var(--accent) 14%, transparent), transparent 65%),
+    var(--bg-subtle);
+  color: var(--text-muted);
+  border-block-end: 1px solid var(--border);
+}
+.ui-card__media > img,
+.ui-card__media > svg { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+
+.ui-card__body { padding: var(--card-pad); display: grid; gap: 6px; align-content: start; }
+
+.ui-card__eyebrow {
+  font-size: 11px;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.ui-card__title {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  /* 2 dòng là đủ cho tiêu đề card; dài hơn thì cắt — lưới card cần đều chiều cao */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ui-card__desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ui-card__footer {
+  padding: 12px var(--card-pad);
+  border-block-start: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* lưới card: tự co theo bề rộng thật, không cần media query ở từng trang */
+.ui-card-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-card { transition: none; }
+  .ui-card[data-interactive="true"]:hover { translate: none; }
+}

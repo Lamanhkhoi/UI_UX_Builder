@@ -16,6 +16,10 @@
 <link rel="stylesheet" href="neutral/data-display/badge/styles.css">
 <link rel="stylesheet" href="neutral/feedback/alert/styles.css">
 <link rel="stylesheet" href="neutral/navigation/tabs/styles.css">
+<link rel="stylesheet" href="neutral/data-display/card/styles.css">
+<link rel="stylesheet" href="neutral/data-display/table/styles.css">
+<link rel="stylesheet" href="neutral/feedback/skeleton/styles.css">
+<link rel="stylesheet" href="neutral/feedback/toast/styles.css">
 <link rel="stylesheet" href="neutral/overlay/dialog/styles.css">
 <link rel="stylesheet" href="neutral/overlay/dropdown-menu/styles.css">
 <link rel="stylesheet" href="neutral/overlay/tooltip/styles.css">
@@ -94,6 +98,7 @@
         <a href="#inputs">Inputs</a>
         <a href="#feedback">Feedback</a>
         <a href="#data">Data</a>
+        <a href="#content">Content</a>
         <a href="#overlays">Overlays</a>
         <a href="#dd">Do/Don't</a>
       </div>
@@ -247,6 +252,85 @@
     </div>
   </section>
 
+  <!-- ===== 5b. CONTENT ===== -->
+  <section id="content">
+    <h2>Content &amp; trạng thái tải</h2>
+    <div class="block">
+      <h3>Card</h3>
+      <div class="ui-card-grid">
+        <article class="ui-card">
+          <div class="ui-card__media" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+          </div>
+          <div class="ui-card__body">
+            <span class="ui-card__eyebrow">Bún · 25 phút</span>
+            <h3 class="ui-card__title">Bún chả Hà Nội</h3>
+            <p class="ui-card__desc">Thịt nướng than hoa, nước chấm chua ngọt.</p>
+          </div>
+          <div class="ui-card__footer"><span>Nguyễn Anh Khôi</span><span class="ui-badge" data-variant="secondary">Dễ</span></div>
+        </article>
+        <a class="ui-card" href="#content" data-interactive="true">
+          <div class="ui-card__body">
+            <span class="ui-card__eyebrow">Gợi ý</span>
+            <h3 class="ui-card__title">Thêm công thức mới</h3>
+            <p class="ui-card__desc">Tạo từ nguyên liệu đang có trong bếp.</p>
+          </div>
+          <div class="ui-card__footer"><span>Mở trình tạo</span><span aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <p class="hint">Card thứ 2 là link: Tab vào sẽ thấy focus ring, hover đổi viền. Card tĩnh thì không.</p>
+    </div>
+
+    <div class="block">
+      <h3>Skeleton → nội dung (không nhảy layout)</h3>
+      <div class="ui-card-grid">
+        <div class="ui-card" aria-busy="true">
+          <div class="ui-card__media" style="padding:0"><span class="ui-skel" aria-hidden="true" data-shape="media" style="border-radius:0"></span></div>
+          <div class="ui-card__body">
+            <span class="ui-skel" aria-hidden="true" data-shape="title" style="inline-size:78%"></span>
+            <div class="ui-skel-lines"><span class="ui-skel" aria-hidden="true"></span><span class="ui-skel" aria-hidden="true"></span><span class="ui-skel" aria-hidden="true"></span></div>
+          </div>
+        </div>
+        <div class="block" style="align-content:start">
+          <p class="hint">Đo trong <code>skeleton/demo.html</code>: 327px → 327px khi dữ liệu về, lệch <b>0px</b>. Đó là mục đích duy nhất của skeleton — không phải cho đẹp lúc chờ.</p>
+          <a class="ui-btn" data-variant="outline" data-size="sm" href="neutral/feedback/skeleton/demo.html">Mở demo đo</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Toast</h3>
+      <div class="ui-toast" data-variant="success" role="status" data-paused="true">
+        <span class="ui-toast__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+        </span>
+        <div class="ui-toast__main">
+          <span class="ui-toast__title">Đã lưu công thức</span>
+          <span class="ui-toast__desc">Bún chả Hà Nội đã vào bộ sưu tập của bạn.</span>
+        </div>
+        <button type="button" class="ui-toast__close" aria-label="Đóng thông báo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="hint">Tối đa 3 · 5s (8s nếu có action) · tạm dừng khi hover/focus · danger dùng <code>role="alert"</code>. <a href="neutral/feedback/toast/demo.html">Demo có nút bắn thử</a>.</p>
+    </div>
+
+    <div class="block">
+      <h3>Table</h3>
+      <div class="ui-table-wrap">
+        <table class="ui-table">
+          <thead><tr><th scope="col" aria-sort="ascending"><span class="ui-table__sort">Công thức</span></th><th scope="col" data-align="end">Thời gian</th><th scope="col">Độ khó</th></tr></thead>
+          <tbody>
+            <tr><td>Bún chả Hà Nội</td><td data-align="end">25</td><td><span class="ui-badge" data-variant="secondary">Trung bình</span></td></tr>
+            <tr><td>Trứng chiên</td><td data-align="end">5</td><td><span class="ui-badge" data-variant="success">Dễ</span></td></tr>
+            <tr><td>Phở bò</td><td data-align="end">180</td><td><span class="ui-badge" data-variant="danger">Khó</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">Bảng tự cuộn trong khung ở 375px — trang không tràn. <a href="neutral/data-display/table/demo.html">Demo có sort thật</a>.</p>
+    </div>
+  </section>
+
   <!-- ===== 6. OVERLAYS ===== -->
   <section id="overlays">
     <h2>Overlays</h2>
@@ -309,7 +393,7 @@
 
 <script>
 /* ---------- 1. đếm component thật (đọc từ README nếu mở qua server; ở file:// để tĩnh) ---------- */
-document.getElementById('count').textContent = '14';
+document.getElementById('count').textContent = '18';
 
 /* ---------- 2. theme toggle ---------- */
 const root = document.documentElement;

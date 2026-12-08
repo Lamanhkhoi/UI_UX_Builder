@@ -1,0 +1,108 @@
+/* table — bảng dữ liệu. Dùng chung cho demo.html và Component.jsx.
+   Màu: CHỈ biến vai trò.
+
+   Quyết định:
+   - Bọc .ui-table-wrap { overflow-x: auto }: bảng 5 cột không thể vừa 375px, nhưng
+     TRANG không được tràn — chỉ bảng cuộn. Đây là khác biệt giữa "bảng khó đọc trên mobile"
+     và "cả trang bị vỡ".
+   - header dính (position: sticky) khi cuộn dọc trong khung có max-height.
+   - sort dùng <button> trong <th> + aria-sort trên th: chỉ th có aria-sort mới được đọc
+     là "đã sắp xếp", và nút mới vào tab order.
+   - số căn phải + font-variant-numeric: tabular-nums: cột số thẳng hàng khi đổi giá trị. */
+
+.ui-table-wrap {
+  inline-size: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  /* viền ngoài đã bo; bảng bên trong không bo nữa */
+}
+
+.ui-table {
+  inline-size: 100%;
+  min-inline-size: 560px;     /* dưới mức này 5 cột bắt đầu chen nhau → để wrapper cuộn */
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: start;
+}
+
+.ui-table caption {
+  caption-side: top;
+  text-align: start;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ui-table th,
+.ui-table td {
+  padding: 9px 12px;
+  text-align: start;
+  vertical-align: middle;
+  border-block-end: 1px solid var(--border);
+}
+
+.ui-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--bg-subtle);
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ui-table tbody tr:last-child td { border-block-end: 0; }
+.ui-table tbody tr:hover { background: color-mix(in oklab, var(--bg-subtle) 70%, transparent); }
+
+.ui-table tbody tr[aria-selected="true"] {
+  background: color-mix(in oklab, var(--accent) 8%, var(--bg));
+}
+.ui-table tbody tr[aria-selected="true"] td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+
+/* nút sắp xếp: phủ kín ô nhưng vẫn là <button> thật */
+.ui-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ui-table__sort:hover { color: var(--text); }
+.ui-table__sort:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.ui-table__sort svg { inline-size: 12px; block-size: 12px; opacity: 0.55; }
+.ui-table th[aria-sort="ascending"] .ui-table__sort,
+.ui-table th[aria-sort="descending"] .ui-table__sort { color: var(--text); font-weight: 600; }
+.ui-table th[aria-sort="ascending"] .ui-table__sort svg,
+.ui-table th[aria-sort="descending"] .ui-table__sort svg { opacity: 1; }
+
+/* cột số */
+.ui-table [data-align="end"] { text-align: end; font-variant-numeric: tabular-nums; }
+
+/* density */
+.ui-table[data-density="compact"] th,
+.ui-table[data-density="compact"] td { padding: 5px 10px; }
+
+/* trạng thái rỗng */
+.ui-table__empty {
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.ui-table__empty strong { display: block; color: var(--text); font-size: 14px; margin-block-end: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-table tbody tr { transition: none; }
+}

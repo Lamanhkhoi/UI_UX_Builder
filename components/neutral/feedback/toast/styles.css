@@ -1,0 +1,138 @@
+/* toast — thông báo tạm thời. Dùng chung cho demo.html và Component.jsx.
+   Màu: CHỈ biến vai trò.
+
+   Quyết định:
+   - vùng chứa cố định góc dưới-phải trên desktop, full width dưới đáy trên mobile:
+     ngón tay ở gần đáy, và không che nút hành động chính ở giữa màn hình.
+   - vào 200ms / ra 150ms. Toast là phản hồi cho hành động vừa làm → phải nhanh,
+     nhưng không được nháy tức thì (mắt không kịp thấy gì đã biến mất).
+   - auto-dismiss 5000ms, TẠM DỪNG khi hover/focus: người dùng đang đọc hoặc
+     đang Tab vào nút trong toast mà nó biến mất là lỗi a11y (WCAG 2.2.1).
+   - viền trái 3px theo mức: cách truyền đạt mức không dựa vào màu duy nhất —
+     luôn kèm icon + tiêu đề chữ. */
+
+.ui-toast-region {
+  position: fixed;
+  z-index: 80;
+  inset-block-end: 16px;
+  inset-inline-end: 16px;
+  display: flex;
+  flex-direction: column-reverse;   /* toast mới nhất ở dưới, gần ngón tay */
+  gap: 8px;
+  inline-size: min(360px, calc(100vw - 32px));
+  max-block-size: 70vh;
+  overflow: visible;
+  pointer-events: none;             /* vùng trống không chặn click lên trang */
+}
+.ui-toast-region > * { pointer-events: auto; }
+
+@media (max-width: 600px) {
+  .ui-toast-region {
+    inset-inline: 12px;
+    inset-block-end: 12px;
+    inline-size: auto;
+  }
+}
+
+.ui-toast {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: start;
+  box-sizing: border-box;
+  padding: 12px 12px 12px 14px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px -10px rgba(var(--shadow-color), 0.32);
+  font-size: 13px;
+  line-height: 1.45;
+  animation: ui-toast-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ui-toast[data-variant="success"] { border-inline-start-color: var(--success); }
+.ui-toast[data-variant="danger"]  { border-inline-start-color: var(--danger); }
+.ui-toast[data-variant="info"]    { border-inline-start-color: var(--border-strong); }
+
+.ui-toast[data-state="closing"] { animation: ui-toast-out 150ms ease-in both; }
+
+.ui-toast__icon { margin-block-start: 1px; color: var(--text-muted); display: inline-flex; }
+.ui-toast[data-variant="success"] .ui-toast__icon { color: var(--success); }
+.ui-toast[data-variant="danger"] .ui-toast__icon { color: var(--danger); }
+
+.ui-toast__main { display: grid; gap: 3px; min-inline-size: 0; }
+.ui-toast__title { font-weight: 600; font-size: 13px; line-height: 1.35; }
+.ui-toast__desc { color: var(--text-muted); font-size: 12.5px; }
+.ui-toast__action {
+  margin-block-start: 6px;
+  justify-self: start;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.ui-toast__action:hover { background: var(--bg-subtle); }
+.ui-toast__action:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+.ui-toast__close {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  margin: -2px -2px 0 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.ui-toast__close:hover { background: var(--bg-subtle); color: var(--text); }
+.ui-toast__close:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.ui-toast__close svg { inline-size: 14px; block-size: 14px; }
+
+/* thanh đếm thời gian còn lại — cho biết toast sắp biến mất, và dừng khi hover */
+.ui-toast__timer {
+  grid-column: 1 / -1;
+  block-size: 2px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+  margin-block-start: 2px;
+}
+.ui-toast__timer::after {
+  content: "";
+  display: block;
+  block-size: 100%;
+  inline-size: 100%;
+  background: var(--border-strong);
+  transform-origin: left;
+  animation: ui-toast-timer linear forwards;
+  animation-duration: var(--toast-duration, 5000ms);
+}
+.ui-toast[data-paused="true"] .ui-toast__timer::after { animation-play-state: paused; }
+
+@keyframes ui-toast-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes ui-toast-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(4px) scale(0.99); }
+}
+@keyframes ui-toast-timer {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-toast { animation-duration: 1ms; }
+  .ui-toast[data-state="closing"] { animation-duration: 1ms; }
+  .ui-toast__timer::after { animation: none; inline-size: 0; }
+}
