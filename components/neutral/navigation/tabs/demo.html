@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tabs — demo</title>
+<!--
+  Tự viết lại từ API của shadcn/ui `bases/base/ui/tabs.tsx` (MIT, commit c666d3c).
+  ARIA tabs: roving tabindex · ArrowLeft/Right · Home/End · aria-controls ↔ panel.
+-->
+<link rel="stylesheet" href="../../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { margin: 0; padding: 32px 24px; background: var(--bg); color: var(--text);
+         font-family: Inter, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; line-height: 1.5; }
+  .page { max-width: 760px; margin: 0 auto; display: grid; gap: 22px; }
+  h1 { font-size: 20px; margin: 0; }
+  p.lead { margin: 0; color: var(--text-muted); font-size: 14px; }
+  .box { border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: grid; gap: 12px; }
+  .box h2 { font-size: 13px; margin: 0; color: var(--text-muted); font-weight: 500; }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 14px; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--bg-subtle); padding: 1px 5px; border-radius: 4px; }
+  .kv { font-size: 13px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>tabs</h1>
+    <p class="lead">Tab vào dải tab chỉ dừng <b>1 lần</b>, sau đó dùng mũi tên. Kiểm bằng bàn phím, không bằng chuột.</p>
+  </header>
+
+  <div class="box">
+    <h2>variant default (segmented) — bộ lọc</h2>
+    <div class="ui-tabs" data-variant="default" data-slot="tabs" id="tabs-1">
+      <div class="ui-tabs__list" role="tablist" aria-label="Lọc công thức" data-slot="tabs-list">
+        <button class="ui-tabs__tab" role="tab" id="t1-tab-all" aria-controls="t1-panel-all" aria-selected="true" tabindex="0" data-value="all">Tất cả</button>
+        <button class="ui-tabs__tab" role="tab" id="t1-tab-mine" aria-controls="t1-panel-mine" aria-selected="false" tabindex="-1" data-value="mine">Của tôi</button>
+        <button class="ui-tabs__tab" role="tab" id="t1-tab-saved" aria-controls="t1-panel-saved" aria-selected="false" tabindex="-1" data-value="saved">Đã lưu</button>
+        <button class="ui-tabs__tab" role="tab" aria-selected="false" tabindex="-1" disabled>Nhóm (sắp có)</button>
+      </div>
+      <div class="ui-tabs__panel" role="tabpanel" id="t1-panel-all" aria-labelledby="t1-tab-all" tabindex="0" data-value="all">
+        <div class="card">24 công thức · 6 món nấu trong 20 phút</div>
+      </div>
+      <div class="ui-tabs__panel" role="tabpanel" id="t1-panel-mine" aria-labelledby="t1-tab-mine" tabindex="0" data-value="mine" hidden>
+        <div class="card">7 công thức bạn tạo · cập nhật gần nhất 2 ngày trước</div>
+      </div>
+      <div class="ui-tabs__panel" role="tabpanel" id="t1-panel-saved" aria-labelledby="t1-tab-saved" tabindex="0" data-value="saved" hidden>
+        <div class="card">3 công thức đã lưu · 1 công thức của người khác đã bị xoá</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>variant line — các mục nội dung ngang cấp</h2>
+    <div class="ui-tabs" data-variant="line" data-slot="tabs" id="tabs-2">
+      <div class="ui-tabs__list" role="tablist" aria-label="Công thức và cách nấu" data-slot="tabs-list">
+        <button class="ui-tabs__tab" role="tab" id="t2-tab-ing" aria-controls="t2-panel-ing" aria-selected="true" tabindex="0" data-value="ing">Nguyên liệu</button>
+        <button class="ui-tabs__tab" role="tab" id="t2-tab-steps" aria-controls="t2-panel-steps" aria-selected="false" tabindex="-1" data-value="steps">Cách nấu</button>
+        <button class="ui-tabs__tab" role="tab" id="t2-tab-notes" aria-controls="t2-panel-notes" aria-selected="false" tabindex="-1" data-value="notes">Ghi chú</button>
+      </div>
+      <div class="ui-tabs__panel" role="tabpanel" id="t2-panel-ing" aria-labelledby="t2-tab-ing" tabindex="0" data-value="ing">
+        <ul style="margin:0;padding-left:18px"><li>Thịt ba chỉ 300 g</li><li>Mắm, đường, tiêu</li><li>Rau sống, bún</li></ul>
+      </div>
+      <div class="ui-tabs__panel" role="tabpanel" id="t2-panel-steps" aria-labelledby="t2-tab-steps" tabindex="0" data-value="steps" hidden>
+        <ol style="margin:0;padding-left:18px"><li>Ướp 20 phút</li><li>Nướng 12 phút, lật giữa</li><li>Pha nước chấm</li></ol>
+      </div>
+      <div class="ui-tabs__panel" role="tabpanel" id="t2-panel-notes" aria-labelledby="t2-tab-notes" tabindex="0" data-value="notes" hidden>
+        <p style="margin:0">Nếu dùng nồi chiên không dầu: 200°C, 14 phút, lật ở phút thứ 7.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Nhiều tab trên 375px</h2>
+    <div class="ui-tabs" data-variant="line" data-slot="tabs" id="tabs-3">
+      <div class="ui-tabs__list" role="tablist" aria-label="Danh mục món" data-slot="tabs-list">
+        <button class="ui-tabs__tab" role="tab" aria-selected="true" tabindex="0" data-value="a">Món canh</button>
+        <button class="ui-tabs__tab" role="tab" aria-selected="false" tabindex="-1" data-value="b">Món xào</button>
+        <button class="ui-tabs__tab" role="tab" aria-selected="false" tabindex="-1" data-value="c">Món nướng</button>
+        <button class="ui-tabs__tab" role="tab" aria-selected="false" tabindex="-1" data-value="d">Món hấp</button>
+        <button class="ui-tabs__tab" role="tab" aria-selected="false" tabindex="-1" data-value="e">Tráng miệng</button>
+      </div>
+      <div class="ui-tabs__panel" role="tabpanel" tabindex="0">
+        <div class="card">Dải tab cuộn ngang trong khung, trang không bị tràn.</div>
+      </div>
+    </div>
+    <p class="kv">Đo ở 375px: <code>scrollWidth == clientWidth</code> của trang.</p>
+  </div>
+</div>
+
+<script>
+  /* ARIA tabs: roving tabindex + arrow keys + Home/End.
+     Viết chung một hàm cho mọi .ui-tabs trên trang để demo không lặp code. */
+  document.querySelectorAll('.ui-tabs').forEach((root) => {
+    const list = root.querySelector('[role="tablist"]');
+    const tabs = () => Array.from(list.querySelectorAll('[role="tab"]:not([disabled])'));
+
+    function select(tab, focus = true) {
+      tabs().forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;                       // roving: chỉ tab chọn vào tab order
+        const panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+
+    list.addEventListener('click', (e) => {
+      const tab = e.target.closest('[role="tab"]');
+      if (tab && !tab.disabled) select(tab);
+    });
+
+    list.addEventListener('keydown', (e) => {
+      const items = tabs();
+      const i = items.indexOf(document.activeElement);
+      if (i < 0) return;
+      const rtl = getComputedStyle(list).direction === 'rtl';
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const step = (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1);
+        select(items[(i + step + items.length) % items.length]);
+      } else if (e.key === 'Home') { e.preventDefault(); select(items[0]); }
+      else if (e.key === 'End') { e.preventDefault(); select(items[items.length - 1]); }
+    });
+  });
+</script>
+</body>
+</html>

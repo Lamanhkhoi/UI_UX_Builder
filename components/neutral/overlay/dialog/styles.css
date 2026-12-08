@@ -1,0 +1,155 @@
+/* dialog — dùng chung cho demo.html và Component.jsx.
+   Màu: CHỈ biến vai trò của colors/neutral-ink/tokens.css (light + [data-theme="dark"]).
+   Cấu trúc (structure) ở class .ui-dlg*, da (skin) ở [data-size]/[data-tone].
+   Hành vi a11y (focus trap, Escape, inert nền, scroll lock) nằm ở JS — CSS không làm được.
+
+   Số đo lấy từ quyết định, không phải cảm tính:
+   - overlay rgba .5: đủ tối để dialog nổi bật nhưng vẫn thấy trang phía sau (người dùng không
+     mất ngữ cảnh, biết mình sẽ quay lại đâu).
+   - rộng tối đa 92vw: dưới 375px vẫn còn 4% mỗi bên → thấy overlay, biết bấm ra ngoài để đóng.
+   - max-height 85vh: trên mobile 667px còn 100px cho overlay + bàn phím.
+   - enter 250ms / exit 150ms: đóng nhanh hơn mở vì lúc bấm đóng người dùng đã quyết rồi. */
+
+.ui-dlg {
+  --dlg-r: 12px;
+  --dlg-pad: 20px;
+}
+
+.ui-dlg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(var(--shadow-color), 0.5);
+  /* không dùng transition ở đây: hiện/ẩn do animation của chính nó */
+  animation: ui-dlg-fade-in 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ui-dlg-content {
+  position: fixed;
+  z-index: 61;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  /* vùng bắt sự kiện: bấm vào chính nó (không phải .ui-dlg) = bấm ra ngoài */
+  overflow: auto;
+  animation: ui-dlg-fade-in 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ui-dlg {
+  position: relative;
+  inline-size: min(92vw, 480px);
+  max-block-size: 85vh;
+  overflow: auto;
+  display: grid;
+  gap: 0;
+  /* tự chứa: không dựa vào reset của dự án */
+  box-sizing: border-box;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--dlg-r);
+  /* viền phải tương phản với CẢ dialog và overlay (Hobday) — nên dùng border-strong ở mép trên */
+  box-shadow: 0 24px 48px -12px rgba(var(--shadow-color), 0.32);
+  animation: ui-dlg-pop 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ui-dlg[data-size="sm"] { inline-size: min(92vw, 360px); }
+.ui-dlg[data-size="lg"] { inline-size: min(92vw, 640px); }
+
+/* đóng: 150ms rồi JS unmount. Dùng data-state để cả demo và React dùng chung. */
+[data-state="closing"] .ui-dlg-overlay,
+[data-state="closing"] .ui-dlg-content { animation: ui-dlg-fade-out 150ms ease-in both; }
+[data-state="closing"] .ui-dlg { animation: ui-dlg-pop-out 150ms ease-in both; }
+
+.ui-dlg__header {
+  display: grid;
+  gap: 6px;
+  padding: var(--dlg-pad) var(--dlg-pad) 0;
+  /* chừa chỗ cho nút X 32px + 12px lề: tiêu đề dài không chạy xuống dưới nút */
+  padding-inline-end: calc(var(--dlg-pad) + 32px);
+}
+
+.ui-dlg__title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ui-dlg__desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.ui-dlg__body {
+  padding: 16px var(--dlg-pad);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.ui-dlg__body > :first-child { margin-block-start: 0; }
+.ui-dlg__body > :last-child { margin-block-end: 0; }
+
+.ui-dlg__footer {
+  display: flex;
+  flex-direction: column-reverse;   /* mobile: hành động chính ở dưới, gần ngón tay */
+  gap: 8px;
+  padding: 0 var(--dlg-pad) var(--dlg-pad);
+}
+
+.ui-dlg__close {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  inline-size: 32px;
+  block-size: 32px;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms;
+}
+.ui-dlg__close:hover { background: var(--bg-subtle); color: var(--text); }
+.ui-dlg__close:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.ui-dlg__close svg { inline-size: 16px; block-size: 16px; }
+
+/* > 640px: nút xếp ngang, phải-aligned. 640 vì dialog md rộng 480 + padding 2×20 + 2 nút ~240 */
+@media (min-width: 640px) {
+  .ui-dlg__footer { flex-direction: row; justify-content: flex-end; }
+}
+
+/* không có prefers-reduced-motion: bỏ scale, chỉ fade 1 khung hình */
+@keyframes ui-dlg-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ui-dlg-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ui-dlg-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes ui-dlg-pop-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(4px) scale(0.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-dlg-overlay,
+  .ui-dlg-content,
+  .ui-dlg,
+  [data-state="closing"] .ui-dlg-overlay,
+  [data-state="closing"] .ui-dlg-content,
+  [data-state="closing"] .ui-dlg { animation-duration: 1ms; }
+  .ui-dlg__close { transition: none; }
+}
+
+/* nền bị khoá cuộn: JS thêm class này lên <html>, kèm padding-right = bề rộng scrollbar
+   để trang không nhảy ngang 15px khi thanh cuộn biến mất. */
+html.ui-scroll-locked { overflow: hidden; }

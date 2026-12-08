@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tooltip — demo</title>
+<!--
+  Tự viết lại từ API của shadcn/ui `bases/base/ui/tooltip.tsx` (MIT, commit c666d3c).
+  Hover 400ms · focus hiện ngay · ẩn 100ms · Escape đóng · aria-describedby CHỈ khi hiện.
+-->
+<link rel="stylesheet" href="../../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="../../action/button/styles.css">
+<style>
+  body { margin: 0; padding: 32px 24px; background: var(--bg); color: var(--text);
+         font-family: Inter, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; line-height: 1.5; }
+  .page { max-width: 760px; margin: 0 auto; display: grid; gap: 20px; }
+  h1 { font-size: 20px; margin: 0; }
+  p.lead { margin: 0; color: var(--text-muted); font-size: 14px; }
+  .box { border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: grid; gap: 14px; }
+  .box h2 { font-size: 13px; margin: 0; color: var(--text-muted); font-weight: 500; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .spacer-tall { height: 220px; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--bg-subtle); padding: 1px 5px; border-radius: 4px; }
+  .icon-btn { inline-size: 36px; block-size: 36px; padding: 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>tooltip</h1>
+    <p class="lead">Hover 400ms mới hiện · focus bàn phím hiện ngay · <code>Escape</code> đóng · chỉ gắn <code>aria-describedby</code> khi đang hiện.</p>
+  </header>
+
+  <div class="box">
+    <h2>Bốn hướng</h2>
+    <div class="row">
+      <span class="ui-tip-anchor" data-tip="Lưu công thức vào bộ sưu tập của bạn" data-side="top">
+        <button class="ui-btn icon-btn" data-variant="outline" data-size="md" aria-label="Lưu">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+        </button>
+      </span>
+      <span class="ui-tip-anchor" data-tip="Chia sẻ cho nhóm đang nấu" data-side="bottom">
+        <button class="ui-btn icon-btn" data-variant="outline" data-size="md" aria-label="Chia sẻ">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+        </button>
+      </span>
+      <span class="ui-tip-anchor" data-tip="Nhân bản (⌘D)" data-side="right">
+        <button class="ui-btn" data-variant="outline" data-size="md">Nhân bản</button>
+      </span>
+      <span class="ui-tip-anchor" data-tip="Đã có 3 bản dịch" data-side="left">
+        <button class="ui-btn" data-variant="outline" data-size="md">Dịch</button>
+      </span>
+    </div>
+  </div>
+
+  <div class="spacer-tall"></div>
+
+  <div class="box">
+    <h2>Gần đáy màn hình — phải tự lật lên</h2>
+    <div class="row">
+      <span class="ui-tip-anchor" data-tip="Nếu không đủ chỗ phía trên, tooltip lật xuống dưới" data-side="top">
+        <button class="ui-btn" data-variant="default" data-size="md">Cuộn xuống gần đáy rồi hover</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* Tooltip vanilla: cùng logic với Component.jsx để so sánh được hành vi. */
+  const SHOW_DELAY = 400;
+  const HIDE_DELAY = 100;
+  let tipSeq = 0;
+
+  document.querySelectorAll('.ui-tip-anchor').forEach((anchor) => {
+    const text = anchor.dataset.tip;
+    const side = anchor.dataset.side || 'top';
+    const target = anchor.querySelector('button, a, [tabindex]') || anchor;
+    const id = 'tip-' + (++tipSeq);
+    let showT = 0, hideT = 0, tip = null;
+
+    const clear = () => { clearTimeout(showT); clearTimeout(hideT); };
+
+    function place() {
+      // lật hướng nếu không đủ chỗ
+      const a = anchor.getBoundingClientRect();
+      const t = tip.getBoundingClientRect();
+      const room = { top: a.top, bottom: innerHeight - a.bottom, left: a.left, right: innerWidth - a.right };
+      const need = { top: t.height + 8, bottom: t.height + 8, left: t.width + 8, right: t.width + 8 };
+      let next = side;
+      if (room[side] < need[side]) {
+        const order = { top: ['bottom','right','left'], bottom: ['top','right','left'],
+                        left: ['right','top','bottom'], right: ['left','top','bottom'] }[side] || [];
+        next = order.find((s) => room[s] >= need[s]) || side;
+      }
+      tip.dataset.side = next;
+    }
+
+    function show(immediate = false) {
+      clear();
+      const run = () => {
+        if (tip) return;
+        tip = document.createElement('span');
+        tip.className = 'ui-tip';
+        tip.id = id;
+        tip.setAttribute('role', 'tooltip');
+        tip.dataset.side = side;
+        tip.textContent = text;
+        anchor.appendChild(tip);
+        // aria-describedby CHỈ gắn khi tooltip đang hiện (screen reader không đọc thừa)
+        target.setAttribute('aria-describedby', id);
+        place();
+      };
+      if (immediate) run(); else showT = setTimeout(run, SHOW_DELAY);
+    }
+
+    function hide(immediate = false) {
+      clear();
+      const run = () => {
+        if (!tip) return;
+        tip.remove();
+        tip = null;
+        target.removeAttribute('aria-describedby');
+      };
+      if (immediate) run(); else hideT = setTimeout(run, HIDE_DELAY);
+    }
+
+    anchor.addEventListener('mouseenter', () => show(false));
+    anchor.addEventListener('mouseleave', () => hide(false));
+    anchor.addEventListener('focusin', () => show(true));   // bàn phím: ngay lập tức
+    anchor.addEventListener('focusout', () => hide(true));
+    anchor.addEventListener('pointerdown', () => hide(true));
+    // WCAG 1.4.13: Escape phải đóng được nội dung hiện khi hover
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(true); });
+  });
+</script>
+</body>
+</html>

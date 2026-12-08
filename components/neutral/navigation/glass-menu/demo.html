@@ -11,10 +11,13 @@
   body { margin: 0; min-height: 140vh; background: var(--bg); color: var(--text);
          font-family: "Inter", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; }
   .hero { position: relative; overflow: hidden; padding: 120px 24px 80px; }
-  .blob { position: absolute; border-radius: 50%; background: var(--bg-inverse); opacity: .9; }
+  .blob { position: absolute; border-radius: 50%; background: var(--bg-inverse); opacity: .1; }
   .b1 { width: 340px; height: 340px; left: 8%; top: 40px; }
-  .b2 { width: 220px; height: 220px; right: 12%; top: 10px; opacity: .55; }
-  .b3 { width: 160px; height: 160px; left: 46%; top: 220px; opacity: .3; }
+  .b2 { width: 220px; height: 220px; right: 12%; top: 10px; opacity: .08; }
+  .b3 { width: 160px; height: 160px; left: 46%; top: 220px; opacity: .06; }
+  /* code cần nền đặc: trên nền kính/blob, chữ code không nền sẽ tụt dưới 4.5:1 (axe bắt được) */
+  code { background: var(--bg-subtle); color: var(--text); padding: 1px 5px; border-radius: 4px;
+         font-family: ui-monospace, Consolas, monospace; font-size: .92em; }
   .hero h1 { position: relative; max-width: 760px; margin: 0 auto; font-size: clamp(36px, 7vw, 76px);
              line-height: 1.02; letter-spacing: -.03em; }
   .hero p { position: relative; max-width: 760px; margin: 16px auto 0; color: var(--text-muted); line-height: 1.6; }

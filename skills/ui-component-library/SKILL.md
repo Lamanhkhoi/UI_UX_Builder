@@ -1,7 +1,7 @@
 ---
 name: ui-component-library
 description: "Use when building or theming a reusable component set."
-version: 1.1.0
+version: 1.3.0
 author: hermes-uiuxbuilder
 license: MIT
 platforms: [linux, macos, windows]
@@ -212,7 +212,42 @@ or skip (config only).
 than one project or more than ~2 consumers. Below that, a component folder plus a
 README beats the JSON plumbing.
 
-## 12. Verify a component before it ships
+## 12. Overlays: bốn thứ không được thiếu
+
+Overlay là chỗ dễ sai nhất, và sai theo kiểu không nhìn thấy bằng mắt. Mọi overlay
+đóng-mở phải có đủ:
+
+| Thứ | Nếu thiếu thì | Cách kiểm |
+|---|---|---|
+| Focus trap (Tab/Shift+Tab quẩn trong panel) | Người dùng bàn phím lạc ra trang sau | bấm Tab 12 lần, đọc `panel.contains(document.activeElement)` |
+| `inert` lên nền (không dùng `aria-hidden`) | Screen reader đọc cả trang; hoặc Chrome chặn `aria-hidden` vì con đang focus | `el.focus()` vào nút nền phải **không** đổi `activeElement` |
+| Trả focus về trigger khi đóng | Mất chỗ, phải Tab lại từ đầu | `document.activeElement === trigger` sau khi đóng |
+| Scroll lock + `padding-right` = bề rộng scrollbar | Trang nhảy ngang 15px khi thanh cuộn biến mất | đọc `getComputedStyle(html).paddingRight` và `scrollY` |
+
+Menu/tooltip thì ngược lại: **không** bẫy focus. Menu nhận focus rồi arrow di chuyển,
+`Tab`/`Escape` đóng và trả focus. Tooltip không nhận focus gì cả, và `aria-describedby`
+chỉ gắn **khi đang hiện** (gắn vĩnh viễn = screen reader đọc thừa).
+
+Thời gian: dialog enter 250ms / exit 150ms; menu mở 150 / đóng 120; tooltip hover 400ms,
+focus **ngay**. Đóng luôn nhanh hơn mở vì lúc bấm đóng người dùng đã quyết.
+
+## 13. Verify tự động: một lệnh cho cả thư viện
+
+`tools/a11y-check/` (axe-core 4.14 + puppeteer-core, dùng Chrome/Edge có sẵn — không tải
+Chromium 300 MB) chạy mọi `demo.html` + `gallery.html`:
+
+```bash
+cd tools/a11y-check && npm run verify     # exit 1 nếu có file lỗi
+npm run verify -- --only dialog           # 1 file
+node verify.mjs --full                    # cả minor/moderate
+```
+
+Mỗi file: lỗi console · tràn ngang ở 375/768/1280 (`scrollWidth > clientWidth`) ·
+axe WCAG 2.1 AA (mặc định chỉ `serious`/`critical`). Lần chạy đầu bắt được **3 lỗi
+contrast thật** trong repo mà mắt không thấy: `opacity: .6` trên field disabled, `code`
+không nền trên hero có blob tối, chữ trắng trên `hsl(h 34% 42%)` ở hue vàng.
+
+## 14. Verify a component trước khi ship
 
 | Check | How |
 |---|---|
@@ -245,6 +280,15 @@ README beats the JSON plumbing.
   of the block scrolling. Fix: `grid-template-columns: minmax(0, 1fr)` plus
   `min-width: 0` on the child, and wrap wide tables in `overflow-x: auto`. Flex
   rows have the same trap (`min-width: 0` on the flex item).
+- **`inert` chặn người dùng, không chặn `element.click()`.** Test kiểu `btn.click()`
+  sẽ "mở được dialog khi nền đang inert" và bạn tưởng component sai. Test bằng chuột
+  thật (CDP `Input.dispatchMouseEvent`), hoặc kiểm `focus()` bị chặn.
+- **`opacity` trên container làm fail contrast.** `opacity: .6` biến `--text-muted`
+  (7.73:1) thành ~3.3:1 — axe bắt, mắt không. Disabled phải dùng màu muted + nền subtle
+  cụ thể, không dùng opacity.
+- **Focus event không bắn khi tab đang background.** `Page.bringToFront` trước mọi test
+  focus, nếu không `activeElement` đổi mà `focusin` không chạy và tooltip không hiện —
+  tưởng component lỗi.
 - **Copying the shadcn `asChild` API into a non-Radix codebase.** Without
   `Slot`, use an `as` / `render` prop; keep `type="button"` as the default so a
   button inside a form doesn't submit it.

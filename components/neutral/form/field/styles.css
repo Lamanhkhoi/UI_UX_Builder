@@ -4,7 +4,16 @@
    Chiều cao control bằng đúng button md (36px) để form không lệch hàng. */
 
 .ui-field { display: grid; gap: 6px; }   /* 6: label sát control hơn so với field khác */
-.ui-field[data-disabled="true"] { opacity: .6; }
+/* Disabled: KHÔNG dùng opacity. opacity .6 làm hint 7.73:1 tụt còn ~3.3:1 (axe bắt được).
+   Thay bằng màu muted cụ thể (7.73:1) + nền subtle: trông "tắt" mà chữ vẫn đọc được. */
+.ui-field[data-disabled="true"] .ui-field__label,
+.ui-field[data-disabled="true"] .ui-field__hint { color: var(--text-muted); }
+.ui-field[data-disabled="true"] .ui-field__control {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
 
 .ui-field__label {
   font-size: 13px;

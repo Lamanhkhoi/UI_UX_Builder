@@ -33,6 +33,12 @@ Màu trong component **chỉ dùng biến vai trò** (`--text`, `--accent`, `--b
 | neutral | data-display | [badge](neutral/data-display/badge/) | đợt 2 (shadcn): 5 variant, dot, 2 size | chưa dùng (bài học) |
 | neutral | feedback | [alert](neutral/feedback/alert/) | đợt 2 (shadcn): 3 mức, có action, role đúng | chưa dùng (bài học) |
 | neutral | form | [field](neutral/form/field/) | đợt 2 (shadcn): label/input/textarea, ARIA tự nối, error | chưa dùng (bài học) |
+| neutral | overlay | [dialog](neutral/overlay/dialog/) | đợt 3: focus trap, inert nền, scroll lock, trả focus, 3 size | chưa dùng (bài học) |
+| neutral | overlay | [dropdown-menu](neutral/overlay/dropdown-menu/) | đợt 3: arrow/Home/End, typeahead, Escape, 1 menu/lúc | chưa dùng (bài học) |
+| neutral | overlay | [tooltip](neutral/overlay/tooltip/) | đợt 3: delay hover 400ms, focus tức thì, lật 4 hướng | chưa dùng (bài học) |
+| neutral | navigation | [tabs](neutral/navigation/tabs/) | đợt 3: roving tabindex, arrow/Home/End, 2 variant | chưa dùng (bài học) |
+
+**Xem tất cả trong một trang: [`gallery.html`](gallery.html)** — foundations (contrast đo tại chỗ) → components → do/don't, có toggle light/dark. Chạy kiểm toàn bộ: `cd tools/a11y-check && npm run verify` (render + tràn 3 mốc + axe WCAG 2.1 AA).
 
 Kiến trúc chung của nhóm `neutral`: **structure trong `styles.css`, skin trong `[data-variant]`/`[data-size]`** — màu chỉ qua biến vai trò. Skill `ui-component-library` giải thích lý do (lấy từ shadcn v4).
 
@@ -42,4 +48,7 @@ Nguồn ý tưởng nhóm `neutral`: `Kedhareswer/21stdev-my-components` (**khô
 
 Nguồn tham khảo code: `Kedhareswer/platform-prompt-alchemy-lab` và `interactive-periodic-table` (MIT) — xem `learn/notes/2026-12-08-kedhar-ui-patterns.md`.
 
-Khi có từ 20 component trở lên thì làm một trang `gallery.html` để xem tất cả. Chưa cần làm sớm.
+Khi có từ 20 component trở lên thì làm một trang `gallery.html` để xem tất cả. ~~Chưa cần làm sớm.~~
+→ **Đã làm** ở mốc 14 component: `gallery.html` cần sớm hơn dự kiến, vì kiến trúc token chỉ chứng minh được khi thấy mọi thứ cạnh nhau (và nó bắt lỗi contrast ngay trên trang).
+
+Overlay (dialog/menu/tooltip) cần focus trap + portal nên **không nhúng** vào gallery — mỗi cái giữ demo riêng, gallery chỉ link tới.

@@ -1,0 +1,106 @@
+/* dropdown-menu — dùng chung cho demo.html và Component.jsx.
+   Màu: CHỈ biến vai trò của colors/neutral-ink/tokens.css.
+   Cấu trúc: .ui-menu* + [data-slot]; da: [data-tone="danger"].
+
+   Số đo: item cao 34px (8+8 padding + 18 dòng) → 7 item ≈ 240px, vừa một menu
+   không cần cuộn trên laptop 768px. Menu rộng tối thiểu 200px: dưới mức đó
+   nhãn 2 từ + shortcut bắt đầu chen nhau.
+   Mở 150ms / đóng 120ms — menu là phản hồi trực tiếp của cú bấm, phải nhanh hơn dialog. */
+
+.ui-menu-anchor {
+  position: relative;
+  display: inline-block;
+}
+
+.ui-menu {
+  position: absolute;
+  z-index: 50;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 0;
+  min-inline-size: 200px;
+  max-inline-size: 320px;
+  max-block-size: 60vh;
+  overflow-y: auto;
+  padding: 4px;
+  box-sizing: border-box;
+  display: grid;
+  gap: 1px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 12px 28px -8px rgba(var(--shadow-color), 0.28);
+  animation: ui-menu-in 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* align="end": mép phải menu thẳng với mép phải trigger (dùng cho menu tài khoản) */
+.ui-menu[data-align="end"] { inset-inline-start: auto; inset-inline-end: 0; }
+
+/* đặt lên trên trigger khi không đủ chỗ phía dưới — JS tính rồi set data-placement */
+.ui-menu[data-placement="top"] {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + 6px);
+  transform-origin: bottom;
+}
+
+.ui-menu[data-state="closing"] { animation: ui-menu-out 120ms ease-in both; }
+
+.ui-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms linear;
+}
+.ui-menu__item:hover,
+.ui-menu__item:focus-visible { background: var(--bg-subtle); outline: none; }
+.ui-menu__item:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.ui-menu__item[data-tone="danger"] { color: var(--danger); }
+.ui-menu__item[aria-disabled="true"] { color: var(--text-muted); opacity: 0.55; cursor: not-allowed; }
+
+.ui-menu__shortcut {
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  padding-inline-start: 12px;
+}
+
+.ui-menu__label {
+  padding: 6px 10px 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.ui-menu__sep {
+  block-size: 1px;
+  background: var(--border);
+  margin: 4px 2px;
+}
+
+@keyframes ui-menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ui-menu-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-2px) scale(0.99); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-menu, .ui-menu[data-state="closing"] { animation-duration: 1ms; }
+  .ui-menu__item { transition: none; }
+}

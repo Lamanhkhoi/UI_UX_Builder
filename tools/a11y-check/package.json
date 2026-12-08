@@ -1,0 +1,18 @@
+{
+  "name": "a11y-check",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chạy mọi demo.html trong repo: lỗi runtime, tràn ngang 375/768/1280, axe-core WCAG 2.1 AA.",
+  "type": "module",
+  "scripts": {
+    "verify": "node verify.mjs",
+    "verify:full": "node verify.mjs --full"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axe-core": "^4.14.1",
+    "puppeteer-core": "^26.0.0"
+  }
+}

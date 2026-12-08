@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dialog — demo</title>
+<!--
+  Tự viết lại từ API của shadcn/ui `bases/base/ui/dialog.tsx` (MIT, commit c666d3c).
+  Bản gốc chỉ là wrapper quanh Base UI; ở đây tự viết phần khó:
+  focus trap · Escape · inert nền · scroll lock · trả focus về trigger.
+-->
+<link rel="stylesheet" href="../../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="../../action/button/styles.css">
+<style>
+  body { margin: 0; padding: 32px 24px; background: var(--bg); color: var(--text);
+         font-family: Inter, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; line-height: 1.5; }
+  .page { max-width: 720px; margin: 0 auto; display: grid; gap: 24px; }
+  h1 { font-size: 20px; margin: 0; }
+  p.lead { margin: 0; color: var(--text-muted); font-size: 14px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .box { border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+  .box h2 { font-size: 13px; margin: 0; color: var(--text-muted); font-weight: 500; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--bg-subtle);
+         padding: 1px 5px; border-radius: 4px; }
+  .kv { font-size: 13px; color: var(--text-muted); }
+  .kv b { color: var(--text); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>dialog</h1>
+    <p class="lead">Focus trap · Escape · nền <code>inert</code> · khoá cuộn · trả focus về nút đã mở.</p>
+  </header>
+
+  <div class="box">
+    <h2>Mở thử</h2>
+    <div class="row">
+      <button class="ui-btn" data-variant="default" data-size="md" data-open="dlg-confirm">Xoá công thức…</button>
+      <button class="ui-btn" data-variant="outline" data-size="md" data-open="dlg-form">Sửa hồ sơ (size lg)</button>
+    </div>
+    <p class="kv">Sau khi đóng, focus phải về đúng nút vừa bấm — bấm <b>Tab</b> một lần để kiểm.</p>
+  </div>
+
+  <div class="box">
+    <h2>Trạng thái đã phủ</h2>
+    <p class="kv">mặc định · sm · lg · đang đóng (150ms) · tiêu đề dài · không có footer · chữ dài bên trong</p>
+  </div>
+</div>
+
+<!-- ===== dialog: xác nhận (size md) ===== -->
+<div class="ui-dlg-root" data-state="closed" data-slot="dialog" id="dlg-confirm" hidden>
+  <div class="ui-dlg-overlay" data-slot="dialog-overlay" aria-hidden="true" data-close></div>
+  <div class="ui-dlg-content" data-slot="dialog-content">
+    <div class="ui-dlg" data-slot="dialog-panel" role="dialog" aria-modal="true"
+         aria-labelledby="dlg-confirm-title" aria-describedby="dlg-confirm-desc" tabindex="-1">
+      <button type="button" class="ui-dlg__close" aria-label="Đóng" data-close>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="ui-dlg__header">
+        <h2 class="ui-dlg__title" id="dlg-confirm-title">Xoá công thức này?</h2>
+        <p class="ui-dlg__desc" id="dlg-confirm-desc">Công thức “Bún chả Hà Nội” và 4 lần nấu đã ghi sẽ bị xoá. Không khôi phục được.</p>
+      </div>
+      <div class="ui-dlg__footer">
+        <button class="ui-btn" data-variant="outline" data-size="md" data-close>Giữ lại</button>
+        <button class="ui-btn" data-variant="destructive" data-size="md" data-autofocus data-close>Xoá</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== dialog: form (size lg, tiêu đề dài) ===== -->
+<div class="ui-dlg-root" data-state="closed" data-slot="dialog" id="dlg-form" hidden>
+  <div class="ui-dlg-overlay" data-slot="dialog-overlay" aria-hidden="true" data-close></div>
+  <div class="ui-dlg-content" data-slot="dialog-content">
+    <div class="ui-dlg" data-slot="dialog-panel" data-size="lg" role="dialog" aria-modal="true"
+         aria-labelledby="dlg-form-title" tabindex="-1">
+      <button type="button" class="ui-dlg__close" aria-label="Đóng" data-close>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="ui-dlg__header">
+        <h2 class="ui-dlg__title" id="dlg-form-title">Cập nhật hồ sơ đầu bếp và khẩu phần mặc định cho mọi công thức đã lưu</h2>
+        <p class="ui-dlg__desc">Tiêu đề dài để kiểm vùng chừa chỗ cho nút X — chữ phải xuống dòng, không chạy xuống dưới nút.</p>
+      </div>
+      <div class="ui-dlg__body">
+        <p>Nội dung cuộn được khi dài hơn 85vh. Bấm <strong>Tab</strong> liên tục: focus phải quẩn trong dialog, không thoát ra trang phía sau.</p>
+        <p>Nền phía sau bị <code>inert</code> — thử bấm nút “Xoá công thức…” khi dialog đang mở: không ăn.</p>
+      </div>
+      <div class="ui-dlg__footer">
+        <button class="ui-btn" data-variant="ghost" data-size="md" data-close>Huỷ</button>
+        <button class="ui-btn" data-variant="default" data-size="md" data-autofocus data-close>Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ---- hành vi dùng chung cho mọi dialog trên trang ------------------------- */
+  const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  const HOLD_MS = 150; // khớp [data-state="closing"] trong styles.css
+
+  let current = null;      // { root, panel, trigger }
+  let closingTimer = null;
+
+  const focusables = (root) =>
+    Array.from(root.querySelectorAll(FOCUSABLE)).filter((el) => el.getClientRects().length > 0 && !el.hasAttribute('inert'));
+
+  function lockScroll(on) {
+    const root = document.documentElement;
+    if (on) {
+      const sbw = window.innerWidth - root.clientWidth;
+      root.classList.add('ui-scroll-locked');
+      if (sbw > 0) root.style.paddingRight = sbw + 'px';
+    } else {
+      root.classList.remove('ui-scroll-locked');
+      root.style.paddingRight = '';
+    }
+  }
+
+  function openDialog(id, trigger) {
+    // đang mở dialog khác: ẩn ngay cái cũ (không animation) rồi mở cái mới.
+    // Không gọi closeDialog() vì nó chờ 150ms → 2 dialog chồng nhau trong lúc chờ.
+    if (current) {
+      clearTimeout(closingTimer);
+      current.root.hidden = true;
+      current.root.dataset.state = 'closed';
+      current = null;
+    }
+    const rootEl = document.getElementById(id);
+    rootEl.hidden = false;
+    rootEl.dataset.state = 'open';
+    const panel = rootEl.querySelector('.ui-dlg');
+
+    // nền inert: mọi con của body trừ dialog đang mở
+    Array.from(document.body.children).forEach((el) => {
+      if (!rootEl.contains(el) && el !== rootEl) el.inert = true;
+    });
+    lockScroll(true);
+
+    current = { root: rootEl, panel, trigger };
+    const preferred = panel.querySelector('[data-autofocus]');
+    (preferred || focusables(panel)[0] || panel).focus({ preventScroll: true });
+  }
+
+  function closeDialog() {
+    if (!current) return;
+    const { root, trigger } = current;
+    current = null;
+    root.dataset.state = 'closing';          // chạy animation đóng 150ms
+    clearTimeout(closingTimer);
+    closingTimer = setTimeout(() => {
+      root.hidden = true;
+      root.dataset.state = 'closed';
+      Array.from(document.body.children).forEach((el) => { el.inert = false; });
+      lockScroll(false);
+      if (trigger && trigger.isConnected) trigger.focus({ preventScroll: true });
+    }, HOLD_MS);
+  }
+
+  // mở
+  document.querySelectorAll('[data-open]').forEach((btn) => {
+    btn.addEventListener('click', () => openDialog(btn.dataset.open, btn));
+  });
+  // đóng: nút X, nút trong footer, bấm overlay, bấm vùng đệm
+  document.addEventListener('click', (e) => {
+    if (!current) return;
+    if (e.target.closest('[data-close]')) closeDialog();
+    else if (e.target.classList.contains('ui-dlg-content')) closeDialog();
+  });
+  // bàn phím: Escape đóng, Tab quẩn trong dialog
+  document.addEventListener('keydown', (e) => {
+    if (!current) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeDialog(); return; }
+    if (e.key !== 'Tab') return;
+    const list = focusables(current.panel);
+    if (!list.length) { e.preventDefault(); current.panel.focus(); return; }
+    const first = list[0], last = list[list.length - 1], active = document.activeElement;
+    if (!e.shiftKey && (active === last || !current.panel.contains(active))) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && (active === first || !current.panel.contains(active))) { e.preventDefault(); last.focus(); }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+/* tabs — dùng chung cho demo.html và Component.jsx.
+   Màu: CHỈ biến vai trò của colors/neutral-ink/tokens.css.
+
+   Hai kiểu hiển thị:
+   - data-variant="default": dải nút liền (segmented) — dùng khi tab là bộ lọc dữ liệu.
+   - data-variant="line": gạch chân — dùng khi tab là các mục nội dung ngang cấp.
+
+   Số đo:
+   - tab cao 34px (8+8 padding + 18 dòng) — cùng bậc với .ui-menu__item để danh sách
+     và menu không lệch nhịp khi đứng cạnh nhau.
+   - line variant gạch chân 2px: 1px trông như lỗi render, 3px nặng hơn chữ.
+   - gap 4px giữa các tab: đủ để thấy ranh giới hai tab liền nhau, không đủ để thành 2 khối rời. */
+
+.ui-tabs {
+  --tabs-r: 6px;
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;    /* cho phép tablist cuộn ngang trong khung hẹp */
+}
+
+.ui-tabs__list {
+  display: flex;
+  gap: 4px;
+  min-inline-size: 0;
+  overflow-x: auto;               /* nhiều tab trên 375px: cuộn trong dải, không đẩy trang */
+  scrollbar-width: none;
+  padding: 2px;
+  box-sizing: border-box;
+}
+.ui-tabs__list::-webkit-scrollbar { display: none; }
+
+.ui-tabs[data-variant="line"] .ui-tabs__list {
+  gap: 0;
+  padding: 0;
+  border-block-end: 1px solid var(--border);
+}
+.ui-tabs[data-variant="default"] .ui-tabs__list {
+  background: var(--bg-subtle);
+  border-radius: calc(var(--tabs-r) + 2px);
+}
+
+.ui-tabs__tab {
+  flex: none;                     /* không co chữ khi nhiều tab */
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--tabs-r);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms, background-color 150ms, border-color 150ms;
+}
+
+.ui-tabs[data-variant="line"] .ui-tabs__tab {
+  border: 0;
+  border-radius: 0;
+  /* gạch chân 2px luôn có sẵn nhưng trong suốt → đổi màu không làm tab cao thêm 2px */
+  box-shadow: inset 0 -2px 0 transparent;
+  padding-block: 10px;
+}
+
+.ui-tabs__tab:hover { color: var(--text); }
+
+.ui-tabs[data-variant="default"] .ui-tabs__tab[aria-selected="true"] {
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: 0 1px 2px rgba(var(--shadow-color), 0.08);
+}
+
+.ui-tabs[data-variant="line"] .ui-tabs__tab[aria-selected="true"] {
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.ui-tabs__tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.ui-tabs__tab:disabled {
+  color: var(--text-muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ui-tabs__panel {
+  font-size: 14px;
+  line-height: 1.55;
+  min-inline-size: 0;
+}
+.ui-tabs__panel:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.ui-tabs__panel[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-tabs__tab { transition: none; }
+}

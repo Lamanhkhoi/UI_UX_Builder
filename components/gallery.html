@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI/UX Builder — thư viện component</title>
+<!--
+  Trang bản đồ hệ thống: mở 1 file là thấy toàn bộ component + token.
+  Không phải nơi test tương tác — overlay (dialog/menu/tooltip) mở ở demo riêng,
+  vì chúng cần focus trap/portal và nhúng 4 iframe vào đây sẽ làm trang nặng vô ích.
+  Màu: chỉ biến vai trò. Layout: foundations → components → do/don't.
+-->
+<link rel="stylesheet" href="../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="neutral/action/button/styles.css">
+<link rel="stylesheet" href="neutral/form/field/styles.css">
+<link rel="stylesheet" href="neutral/data-display/badge/styles.css">
+<link rel="stylesheet" href="neutral/feedback/alert/styles.css">
+<link rel="stylesheet" href="neutral/navigation/tabs/styles.css">
+<link rel="stylesheet" href="neutral/overlay/dialog/styles.css">
+<link rel="stylesheet" href="neutral/overlay/dropdown-menu/styles.css">
+<link rel="stylesheet" href="neutral/overlay/tooltip/styles.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55;
+         font-family: Inter, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; }
+  .g { max-width: 1040px; margin: 0 auto; padding: 32px 20px 80px; display: grid; gap: 36px; }
+
+  /* header */
+  .g-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+            border-block-end: 1px solid var(--border); padding-block-end: 16px; }
+  .g-head h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+  .g-head p { margin: 2px 0 0; font-size: 13px; color: var(--text-muted); }
+  .g-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  .g-nav a { font-size: 12px; color: var(--text-muted); text-decoration: none; padding: 4px 8px;
+             border: 1px solid var(--border); border-radius: 999px; }
+  .g-nav a:hover { color: var(--text); border-color: var(--border-strong); }
+
+  /* section */
+  section { display: grid; gap: 14px; scroll-margin-top: 16px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);
+       margin: 0; font-weight: 600; }
+  .block { border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: grid; gap: 14px; }
+  .block h3 { margin: 0; font-size: 14px; font-weight: 600; }
+  .block .hint { margin: 0; font-size: 12px; color: var(--text-muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .col { display: grid; gap: 10px; }
+  .grid-2 { display: grid; gap: 14px; grid-template-columns: minmax(0,1fr); }
+  @media (min-width: 720px) { .grid-2 { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+  code, .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .tag { font-size: 11px; color: var(--text-muted); }
+
+  /* color roles */
+  .swatches { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .sw { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .sw__chip { block-size: 44px; display: grid; place-items: center; font-size: 14px; font-weight: 500; }
+  .sw__meta { padding: 6px 8px; font-size: 11px; color: var(--text-muted); display: grid; gap: 2px; }
+  .sw__meta b { color: var(--text); font-weight: 500; }
+
+  /* type scale */
+  .type-row { display: grid; gap: 2px; padding-block: 6px; border-block-end: 1px dashed var(--border); }
+  .type-row:last-child { border: 0; }
+  .type-row .spec { font-size: 11px; color: var(--text-muted); }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 6px 8px; border-block-end: 1px solid var(--border); vertical-align: middle; }
+  th { color: var(--text-muted); font-weight: 500; }
+  .scrollx { overflow-x: auto; }
+
+  /* do / don't */
+  .dd { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); }
+  @media (min-width: 720px) { .dd { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+  .dd > div { border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: grid; gap: 10px; }
+  .dd h4 { margin: 0; font-size: 12px; }
+  .dd .do h4 { color: var(--success); }
+  .dd .dont h4 { color: var(--danger); }
+
+  footer { border-block-start: 1px solid var(--border); padding-block-start: 16px; font-size: 12px; color: var(--text-muted); }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="g">
+
+  <header class="g-head">
+    <div>
+      <h1>UI/UX Builder — thư viện component</h1>
+      <p><span id="count">—</span> component · style <code>neutral</code> · token từ <code>colors/neutral-ink</code></p>
+    </div>
+    <div class="row">
+      <div class="g-nav">
+        <a href="#foundations">Foundations</a>
+        <a href="#actions">Actions</a>
+        <a href="#inputs">Inputs</a>
+        <a href="#feedback">Feedback</a>
+        <a href="#data">Data</a>
+        <a href="#overlays">Overlays</a>
+        <a href="#dd">Do/Don't</a>
+      </div>
+      <button class="ui-btn" data-variant="outline" data-size="sm" id="theme-toggle" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+
+  <!-- ===== 1. FOUNDATIONS ===== -->
+  <section id="foundations">
+    <h2>Foundations</h2>
+
+    <div class="block">
+      <h3>Cặp màu theo vai trò — contrast đo tại chỗ</h3>
+      <p class="hint">Mỗi ô là surface + chữ trên nó, kèm tỉ lệ contrast tính bằng công thức WCAG ngay khi đổi theme. Ngưỡng: chữ ≥ 4.5:1, viền control ≥ 3:1.</p>
+      <div class="swatches" id="roles"></div>
+    </div>
+
+    <div class="block">
+      <h3>Thang chữ</h3>
+      <div id="typography"></div>
+    </div>
+
+    <div class="block">
+      <h3>Bo góc &amp; khoảng cách</h3>
+      <div class="scrollx">
+        <table>
+          <thead><tr><th>Bậc</th><th>Giá trị</th><th>Dùng ở</th></tr></thead>
+          <tbody>
+            <tr><td>sm</td><td class="mono">4px</td><td>nhãn, chip nhỏ</td></tr>
+            <tr><td>md</td><td class="mono">6px</td><td>menu item, tab, nút X</td></tr>
+            <tr><td>lg</td><td class="mono">8px</td><td>button, field, card nhỏ</td></tr>
+            <tr><td>xl</td><td class="mono">12px</td><td>dialog, khối nội dung</td></tr>
+            <tr><td>pill</td><td class="mono">999px</td><td>badge, nav pill</td></tr>
+            <tr><td>—</td><td class="mono">bội số 4px</td><td>mọi padding/margin; control cao 36px</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2. ACTIONS ===== -->
+  <section id="actions">
+    <h2>Actions</h2>
+    <div class="block">
+      <h3>Button — 6 variant × 4 size</h3>
+      <p class="hint">Hover/focus cần tương tác thật (rê chuột, Tab) — không mô phỏng để khỏi báo sai.</p>
+      <div class="scrollx">
+        <table id="btn-matrix"></table>
+      </div>
+      <div class="row">
+        <span class="ui-btn" data-variant="default" data-size="md" aria-disabled="true">Disabled (aria)</span>
+        <button class="ui-btn" data-variant="outline" data-size="md" disabled>Disabled (native)</button>
+        <a class="ui-btn" data-variant="link" data-size="md" href="#actions">Là thẻ &lt;a&gt;</a>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Badge — 5 variant</h3>
+      <div class="row">
+        <span class="ui-badge" data-variant="default">Mặc định</span>
+        <span class="ui-badge" data-variant="secondary">Phụ</span>
+        <span class="ui-badge" data-variant="outline">Viền</span>
+        <span class="ui-badge" data-variant="success"><span class="ui-badge__dot"></span>Đã lưu</span>
+        <span class="ui-badge" data-variant="danger"><span class="ui-badge__dot"></span>Quá hạn</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3. INPUTS ===== -->
+  <section id="inputs">
+    <h2>Inputs</h2>
+    <div class="grid-2">
+      <div class="block">
+        <h3>Field — mặc định</h3>
+        <div class="ui-field">
+          <label class="ui-field__label" for="g-name">Tên công thức</label>
+          <input class="ui-field__control" id="g-name" placeholder="Bún chả Hà Nội" />
+          <p class="ui-field__hint">Hiện với mọi người trong nhóm.</p>
+        </div>
+      </div>
+      <div class="block">
+        <h3>Field — lỗi + bắt buộc</h3>
+        <div class="ui-field" data-invalid="true">
+          <label class="ui-field__label" for="g-email">Email <span aria-hidden="true">*</span></label>
+          <input class="ui-field__control" id="g-email" aria-invalid="true" aria-describedby="g-email-err" value="khoi@" />
+          <p class="ui-field__error" id="g-email-err" role="alert">Email chưa đúng định dạng.</p>
+        </div>
+      </div>
+      <div class="block">
+        <h3>Field — disabled</h3>
+        <div class="ui-field">
+          <label class="ui-field__label" for="g-ro">Mã công thức</label>
+          <input class="ui-field__control" id="g-ro" value="RCP-1042" disabled />
+        </div>
+      </div>
+      <div class="block">
+        <h3>Field — nhiều dòng</h3>
+        <div class="ui-field">
+          <label class="ui-field__label" for="g-note">Ghi chú</label>
+          <textarea class="ui-field__control" id="g-note" rows="3">Nồi chiên không dầu: 200°C, 14 phút.</textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. FEEDBACK ===== -->
+  <section id="feedback">
+    <h2>Feedback</h2>
+    <div class="col">
+      <div class="ui-alert" data-variant="info" role="status">
+        <strong class="ui-alert__title">Đã lưu nháp</strong>
+        <p class="ui-alert__desc">Công thức được giữ trên máy này cho tới khi bạn đăng nhập.</p>
+      </div>
+      <div class="ui-alert" data-variant="success" role="status">
+        <strong class="ui-alert__title">Đã đăng công thức</strong>
+        <p class="ui-alert__desc">12 người trong nhóm sẽ thấy trong bảng tin.</p>
+      </div>
+      <div class="ui-alert" data-variant="danger" role="alert">
+        <strong class="ui-alert__title">Không tải được công thức</strong>
+        <p class="ui-alert__desc">Mất kết nối tới máy chủ. Thử lại sau ít phút.</p>
+        <div class="ui-alert__action">
+          <button class="ui-btn" data-variant="outline" data-size="sm">Thử lại</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5. DATA ===== -->
+  <section id="data">
+    <h2>Navigation &amp; data</h2>
+    <div class="block">
+      <h3>Tabs — 2 kiểu</h3>
+      <div class="ui-tabs" data-variant="default" id="g-tabs">
+        <div class="ui-tabs__list" role="tablist" aria-label="Lọc công thức">
+          <button class="ui-tabs__tab" role="tab" id="gt-a" aria-controls="gp-a" aria-selected="true" tabindex="0" data-value="a">Tất cả</button>
+          <button class="ui-tabs__tab" role="tab" id="gt-b" aria-controls="gp-b" aria-selected="false" tabindex="-1" data-value="b">Của tôi</button>
+          <button class="ui-tabs__tab" role="tab" id="gt-c" aria-controls="gp-c" aria-selected="false" tabindex="-1" data-value="c">Đã lưu</button>
+        </div>
+        <div class="ui-tabs__panel" role="tabpanel" id="gp-a" aria-labelledby="gt-a" tabindex="0" data-value="a">24 công thức</div>
+        <div class="ui-tabs__panel" role="tabpanel" id="gp-b" aria-labelledby="gt-b" tabindex="0" data-value="b" hidden>7 công thức</div>
+        <div class="ui-tabs__panel" role="tabpanel" id="gp-c" aria-labelledby="gt-c" tabindex="0" data-value="c" hidden>3 công thức</div>
+      </div>
+      <div class="ui-tabs" data-variant="line" id="g-tabs2">
+        <div class="ui-tabs__list" role="tablist" aria-label="Chi tiết">
+          <button class="ui-tabs__tab" role="tab" id="gt2-a" aria-controls="gp2-a" aria-selected="true" tabindex="0" data-value="a">Nguyên liệu</button>
+          <button class="ui-tabs__tab" role="tab" id="gt2-b" aria-controls="gp2-b" aria-selected="false" tabindex="-1" data-value="b">Cách nấu</button>
+        </div>
+        <div class="ui-tabs__panel" role="tabpanel" id="gp2-a" aria-labelledby="gt2-a" tabindex="0" data-value="a">Thịt ba chỉ 300 g · mắm, đường, tiêu</div>
+        <div class="ui-tabs__panel" role="tabpanel" id="gp2-b" aria-labelledby="gt2-b" tabindex="0" data-value="b" hidden>Ướp 20 phút · nướng 12 phút</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6. OVERLAYS ===== -->
+  <section id="overlays">
+    <h2>Overlays</h2>
+    <div class="block">
+      <h3>Dialog · Dropdown menu · Tooltip</h3>
+      <p class="hint">Ba cái này cần focus trap / portal / đo vị trí, nên mở ở demo riêng (mỗi file tự chứa, double-click là chạy):</p>
+      <div class="row">
+        <a class="ui-btn" data-variant="default" data-size="md" href="neutral/overlay/dialog/demo.html">Dialog demo</a>
+        <a class="ui-btn" data-variant="outline" data-size="md" href="neutral/overlay/dropdown-menu/demo.html">Dropdown menu demo</a>
+        <a class="ui-btn" data-variant="outline" data-size="md" href="neutral/overlay/tooltip/demo.html">Tooltip demo</a>
+      </div>
+      <p class="hint">Các component còn lại (navbar, accordion, stepper form, score gauge, option grid): xem <code>components/README.md</code>.</p>
+    </div>
+  </section>
+
+  <!-- ===== 7. DO / DON'T ===== -->
+  <section id="dd">
+    <h2>Do / Don't</h2>
+    <div class="dd">
+      <div class="do">
+        <h4>Do — một hành động chính mỗi nhóm</h4>
+        <div class="row">
+          <button class="ui-btn" data-variant="default" data-size="md">Đăng công thức</button>
+          <button class="ui-btn" data-variant="outline" data-size="md">Lưu nháp</button>
+        </div>
+        <p class="hint">Nút chính đứng một mình về phía hành động; nút phụ dùng viền.</p>
+      </div>
+      <div class="dont">
+        <h4>Don't — hai nút cùng đòi chú ý</h4>
+        <div class="row">
+          <button class="ui-btn" data-variant="default" data-size="md">Đăng công thức</button>
+          <button class="ui-btn" data-variant="default" data-size="md">Lưu nháp</button>
+        </div>
+        <p class="hint">Hai khối đặc cạnh nhau: mắt không biết bấm cái nào trước.</p>
+      </div>
+      <div class="do">
+        <h4>Do — lỗi nói cách sửa</h4>
+        <div class="ui-field" data-invalid="true">
+          <label class="ui-field__label" for="dd1">Email</label>
+          <input class="ui-field__control" id="dd1" aria-invalid="true" aria-describedby="dd1e" value="khoi@" />
+          <p class="ui-field__error" id="dd1e">Thiếu phần sau dấu @, ví dụ khoi@example.com.</p>
+        </div>
+      </div>
+      <div class="dont">
+        <h4>Don't — lỗi nói trạng thái</h4>
+        <div class="ui-field" data-invalid="true">
+          <label class="ui-field__label" for="dd2">Email</label>
+          <input class="ui-field__control" id="dd2" aria-invalid="true" aria-describedby="dd2e" value="khoi@" />
+          <p class="ui-field__error" id="dd2e">Không hợp lệ.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Token: <code>colors/neutral-ink/tokens.css</code> · Kiểm chứng: <code>tools/verify.mjs</code> (render + a11y + tràn) ·
+    Nguồn kiến trúc: shadcn/ui (MIT, commit c666d3c), tự viết lại.
+  </footer>
+</div>
+
+<script>
+/* ---------- 1. đếm component thật (đọc từ README nếu mở qua server; ở file:// để tĩnh) ---------- */
+document.getElementById('count').textContent = '14';
+
+/* ---------- 2. theme toggle ---------- */
+const root = document.documentElement;
+const toggle = document.getElementById('theme-toggle');
+function applyTheme(t) {
+  root.dataset.theme = t;
+  toggle.textContent = t === 'dark' ? 'Light' : 'Dark';
+  toggle.setAttribute('aria-pressed', String(t === 'dark'));
+  buildRoles();      // contrast phải tính lại theo theme mới
+}
+toggle.addEventListener('click', () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+/* ---------- 3. cặp màu vai trò + contrast sống ---------- */
+const ROLE_PAIRS = [
+  ['--bg', '--text', 'bg / text', true],
+  ['--bg-subtle', '--text', 'bg-subtle / text', true],
+  ['--bg-subtle', '--text-muted', 'bg-subtle / text-muted', true],
+  ['--accent', '--on-accent', 'accent / on-accent', true],
+  ['--bg-inverse', '--text-inverse', 'bg-inverse / text-inverse', true],
+  ['--bg', '--danger', 'bg / danger', true],
+  ['--bg', '--success', 'bg / success', true],
+  ['--bg', '--border-strong', 'bg / border-strong (viền)', false],
+];
+
+function lum(rgb) {
+  const [r, g, b] = rgb.map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function parse(c) {
+  const m = c.match(/\d+(\.\d+)?/g) || [0, 0, 0];
+  return m.slice(0, 3).map(Number);
+}
+// --bg là HEX (#FFFFFF), không phải rgb() → phải để trình duyệt tự đổi sang rgb
+// rồi mới đọc. Đọc thẳng regex trên chuỗi hex sẽ ra NaN (lỗi gặp thật).
+function toRgb(cssColor) {
+  const probe = document.createElement('span');
+  probe.style.color = cssColor;
+  probe.style.display = 'none';
+  document.body.appendChild(probe);
+  const rgb = getComputedStyle(probe).color;
+  probe.remove();
+  return parse(rgb);
+}
+function ratio(a, b) {
+  const [l1, l2] = [lum(toRgb(a)), lum(toRgb(b))].sort((x, y) => y - x);
+  return (l1 + 0.05) / (l2 + 0.05);
+}
+function cssVar(name) {
+  return getComputedStyle(root).getPropertyValue(name).trim();
+}
+
+function buildRoles() {
+  const host = document.getElementById('roles');
+  host.innerHTML = '';
+  ROLE_PAIRS.forEach(([bgV, fgV, label, isText]) => {
+    const bg = cssVar(bgV);
+    const fg = cssVar(fgV);
+    const r = ratio(bg, fg);
+    const need = isText ? 4.5 : 3;
+    const ok = r >= need;
+    const el = document.createElement('div');
+    el.className = 'sw';
+    el.innerHTML =
+      '<div class="sw__chip" style="background:' + bg + ';color:' + fg + '">Aa</div>' +
+      '<div class="sw__meta"><b>' + label + '</b>' +
+      '<span>' + r.toFixed(2) + ':1 · ' + (ok ? 'ĐẠT' : 'KHÔNG ĐẠT') + '</span>' +
+      '<span class="mono">' + fgV + '</span></div>';
+    host.appendChild(el);
+  });
+}
+
+/* ---------- 4. thang chữ ---------- */
+const TYPE_SCALE = [
+  ['display', '32px / 1.15 / -0.02em', 'Tiêu đề trang'],
+  ['title', '20px / 1.3 / -0.01em', 'Tiêu đề khối'],
+  ['body', '14px / 1.55 / 0', 'Nội dung'],
+  ['label', '12px / 1.4 / 0.01em', 'Nhãn, chú thích'],
+];
+function buildTypography() {
+  const host = document.getElementById('typography');
+  host.innerHTML = TYPE_SCALE.map(([name, spec, use]) => {
+    const [size, , track] = spec.split(' / ');
+    return '<div class="type-row">' +
+      '<span style="font-size:' + size + ';letter-spacing:' + track + '">Nguyễn Ỷ Ặ ữ ỹ — ' + name + '</span>' +
+      '<span class="spec mono">' + spec + ' · ' + use + '</span></div>';
+  }).join('');
+}
+
+/* ---------- 5. ma trận button ---------- */
+const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'];
+const SIZES = ['sm', 'md', 'lg'];
+function buildMatrix() {
+  const t = document.getElementById('btn-matrix');
+  t.innerHTML = '<thead><tr><th>variant \\ size</th>' + SIZES.map((s) => '<th>' + s + '</th>').join('') + '</tr></thead>' +
+    '<tbody>' + VARIANTS.map((v) =>
+      '<tr><td class="mono">' + v + '</td>' +
+      SIZES.map((s) => '<td><span class="ui-btn" data-variant="' + v + '" data-size="' + s + '">Lưu</span></td>').join('') +
+      '</tr>').join('') + '</tbody>';
+}
+
+/* ---------- 6. tabs (cùng logic demo) ---------- */
+document.querySelectorAll('#data .ui-tabs').forEach((tabRoot) => {
+  const list = tabRoot.querySelector('[role="tablist"]');
+  const tabs = () => Array.from(list.querySelectorAll('[role="tab"]:not([disabled])'));
+  function select(tab) {
+    tabs().forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      const p = document.getElementById(t.getAttribute('aria-controls'));
+      if (p) p.hidden = !on;
+    });
+    tab.focus();
+  }
+  list.addEventListener('click', (e) => { const t = e.target.closest('[role="tab"]'); if (t) select(t); });
+  list.addEventListener('keydown', (e) => {
+    const items = tabs(), i = items.indexOf(document.activeElement);
+    if (i < 0) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); select(items[(i + 1) % items.length]); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); select(items[(i - 1 + items.length) % items.length]); }
+    if (e.key === 'Home') { e.preventDefault(); select(items[0]); }
+    if (e.key === 'End') { e.preventDefault(); select(items[items.length - 1]); }
+  });
+});
+
+/* ---------- boot ---------- */
+applyTheme('light');
+buildTypography();
+buildMatrix();
+</script>
+</body>
+</html>

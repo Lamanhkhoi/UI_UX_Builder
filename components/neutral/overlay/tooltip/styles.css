@@ -1,0 +1,69 @@
+/* tooltip — dùng chung cho demo.html và Component.jsx.
+   Màu: CHỈ biến vai trò. Tooltip dùng nền nghịch đảo (--bg-inverse) để tách khỏi
+   mọi bề mặt khác: nó là lớp thông tin phụ, không được trông giống một nút.
+
+   Số đo:
+   - rộng tối đa 240px: quá 240 thì mắt phải quét ngang, đọc chậm hơn cả việc bỏ tooltip.
+   - hiện sau 400ms hover, ẩn sau 100ms: dưới 300ms tooltip nhấp nháy khi rê chuột qua
+     hàng nút; trên 500ms người dùng đã bấm xong.
+   - focus thì hiện NGAY (không delay): người dùng bàn phím không "hover", họ cần biết
+     nút này là gì trước khi Enter. */
+
+.ui-tip-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.ui-tip {
+  position: absolute;
+  z-index: 70;
+  inline-size: max-content;
+  max-inline-size: 240px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 400;
+  text-align: start;
+  pointer-events: none;   /* tooltip không được ăn chuột — nếu ăn, nó tự làm mình mất hover */
+  animation: ui-tip-in 120ms ease-out both;
+}
+
+/* vị trí: mặc định trên, có mũi nhọn 6px */
+.ui-tip[data-side="top"]    { inset-block-end: calc(100% + 8px); inset-inline-start: 50%; translate: -50% 0; }
+.ui-tip[data-side="bottom"] { inset-block-start: calc(100% + 8px); inset-inline-start: 50%; translate: -50% 0; }
+.ui-tip[data-side="left"]   { inset-inline-end: calc(100% + 8px); inset-block-start: 50%; translate: 0 -50%; }
+.ui-tip[data-side="right"]  { inset-inline-start: calc(100% + 8px); inset-block-start: 50%; translate: 0 -50%; }
+
+.ui-tip::after {
+  content: "";
+  position: absolute;
+  inline-size: 8px;
+  block-size: 8px;
+  background: var(--bg-inverse);
+  rotate: 45deg;
+}
+.ui-tip[data-side="top"]::after    { inset-block-end: -4px; inset-inline-start: calc(50% - 4px); }
+.ui-tip[data-side="bottom"]::after { inset-block-start: -4px; inset-inline-start: calc(50% - 4px); }
+.ui-tip[data-side="left"]::after   { inset-inline-end: -4px; inset-block-start: calc(50% - 4px); }
+.ui-tip[data-side="right"]::after  { inset-inline-start: -4px; inset-block-start: calc(50% - 4px); }
+
+@keyframes ui-tip-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-tip { animation-duration: 1ms; }
+}
+
+/* Không có hover (thiết bị chạm): tooltip chỉ hiện khi focus bàn phím.
+   Cố tình KHÔNG hiện khi tap: tooltip sẽ che đúng thứ người dùng vừa chạm. */
+@media (hover: none) {
+  .ui-tip { display: none; }
+  .ui-tip-anchor:focus-within .ui-tip { display: block; }
+}
