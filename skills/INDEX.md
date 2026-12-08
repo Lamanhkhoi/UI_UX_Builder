@@ -12,6 +12,7 @@
 | [setup-downloaded-react-template](setup-downloaded-react-template/SKILL.md) | Use when running a downloaded React/Vite template locally. | - |
 | [ui-design-review](ui-design-review/SKILL.md) | Use when critiquing UI mockups or an app's UI/UX. | 1.0.0 |
 | [ui-motion-craft](ui-motion-craft/SKILL.md) | Use when adding motion or transitions to a UI. | 1.0.0 |
-| [ui-ux-builder-toolbox](ui-ux-builder-toolbox/SKILL.md) | Use when saving work to Khoi's UI_UX_Builder repo. | 1.0.0 |
+| [ui-selection-and-scores](ui-selection-and-scores/SKILL.md) | Use when building pickers, filters or score panels. | 1.0.0 |
+| [ui-ux-builder-toolbox](ui-ux-builder-toolbox/SKILL.md) | Use when saving work to Khoi's UI_UX_Builder repo. | 1.1.0 |
 | [ui-ux-learning-intake](ui-ux-learning-intake/SKILL.md) | Use when Khoi gives UI/UX material to learn from. | 1.0.0 |
 | [ui-visual-design](ui-visual-design/SKILL.md) | Use when laying out or styling any interface. | 1.0.0 |

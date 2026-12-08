@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>option-grid — demo</title>
+<link rel="stylesheet" href="../../../../colors/navy-lime-white/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 24px; background: var(--bg); color: var(--text);
+    font-family: "Be Vietnam Pro", system-ui, "Segoe UI", Arial, sans-serif;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .lede { color: var(--text-muted); font-size: 14px; max-width: 68ch; line-height: 1.55; margin: 0 0 24px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  section { margin-bottom: 32px; max-width: 720px; }
+  .compare { display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px; align-items: start; }
+  @media (max-width: 720px) { .compare { grid-template-columns: 1fr; } }
+
+  /* ── cách 1: dropdown (phản ví dụ) ─────────────────────────────── */
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  select {
+    width: 100%; height: 44px; padding: 0 12px; font: inherit; font-size: 14px;
+    color: var(--text); background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px;
+  }
+  select:focus-visible { outline: 2px solid var(--color-lime-deep); outline-offset: 2px; }
+
+  /* ── cách 2: radio card grid ───────────────────────────────────── */
+  .grid {
+    display: grid; gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { font-size: 13px; font-weight: 600; margin-bottom: 6px; padding: 0; }
+
+  .opt { position: relative; display: block; }
+  .opt input {
+    position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0;
+  }
+  .opt__box {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 12px; border: 1px solid var(--border); border-radius: 12px;
+    cursor: pointer; background: var(--bg); min-height: 68px;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out;
+  }
+  .opt__icon { flex: none; width: 20px; height: 20px; color: var(--text-muted); margin-top: 1px; }
+  .opt__title { display: block; font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .opt__desc { display: block; font-size: 12px; color: var(--text-muted); line-height: 1.4; margin-top: 3px; }
+
+  /* hover: chỉ đổi viền, không nhảy kích thước */
+  .opt:hover .opt__box { border-color: var(--color-steel); }
+  /* chọn: viền đậm + nền nhạt + dấu tick, không chỉ đổi màu */
+  .opt input:checked + .opt__box {
+    border-color: var(--color-navy); border-width: 2px; padding: 11px 26px 11px 11px;
+    background: var(--bg-subtle);
+  }
+  .opt input:checked + .opt__box .opt__icon { color: var(--color-navy); }
+  /* focus bằng bàn phím: vòng ngoài rõ ràng */
+  .opt input:focus-visible + .opt__box {
+    outline: 2px solid var(--color-lime-deep); outline-offset: 2px;
+  }
+  /* disabled */
+  .opt input:disabled + .opt__box { opacity: .5; cursor: not-allowed; }
+
+  .tick { position: absolute; top: 8px; right: 8px; color: var(--color-lime-deep); display: none; }
+  .opt input:checked ~ .tick { display: block; }
+
+  /* ── grid có tìm kiếm (dùng khi > 12 lựa chọn) ─────────────────── */
+  .search {
+    width: 100%; height: 40px; padding: 0 12px; font: inherit; font-size: 14px;
+    border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px;
+  }
+  .count { font-size: 12px; color: var(--text-muted); margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+  .no-result { font-size: 13px; color: var(--text-muted); padding: 16px; border: 1px dashed var(--border); border-radius: 12px; }
+
+  .measure {
+    font-size: 12px; color: var(--text-muted); margin-top: 10px;
+    font-variant-numeric: tabular-nums; padding: 10px 12px;
+    background: var(--bg-subtle); border-radius: 8px;
+  }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .opt__box, select { transition: none; }
+  }
+</style>
+</head>
+<body>
+<h1>option-grid</h1>
+<p class="lede">
+  Cùng 8 lựa chọn (mood), hai cách chọn. Trái: dropdown — chỉ thấy 1 dòng, phải bấm mở mới biết có gì.
+  Phải: grid thẻ — thấy hết 8/8 cùng lúc, mô tả đọc được ngay, mũi tên bàn phím chuyển giữa các thẻ.
+</p>
+
+<section>
+  <div class="compare">
+    <!-- ── phản ví dụ ── -->
+    <div class="field">
+      <label for="mood-select">Giọng điệu</label>
+      <select id="mood-select">
+        <option>Điềm tĩnh</option>
+        <option>Chuyên nghiệp</option>
+        <option>Tự tin</option>
+        <option>Khích lệ</option>
+        <option>Thấu cảm</option>
+        <option>Hào hứng</option>
+        <option>Khẩn cấp</option>
+        <option>Trung tính</option>
+      </select>
+      <p class="measure" id="m-dropdown">Đang đo…</p>
+    </div>
+
+    <!-- ── cách nên dùng ── -->
+    <fieldset>
+      <legend>Giọng điệu</legend>
+      <div class="grid" id="mood-grid" role="radiogroup" aria-describedby="m-grid">
+        <!-- 8 thẻ: input radio ẩn + thẻ hiển thị. Dùng input thật để có sẵn bàn phím + screen reader -->
+      </div>
+      <p class="measure" id="m-grid">Đang đo…</p>
+    </fieldset>
+  </div>
+</section>
+
+<section>
+  <h2>Khi có nhiều lựa chọn (20 danh mục): grid + tìm kiếm</h2>
+  <label class="sr-only" for="q">Tìm danh mục</label>
+  <input class="search" id="q" type="search" placeholder="Tìm danh mục… (ví dụ: nấu ăn)">
+  <p class="count" id="count" role="status"></p>
+  <div class="grid" id="cat-grid" role="radiogroup" aria-labelledby="count"></div>
+</section>
+
+<script>
+  // ── dữ liệu demo ──
+  const MOODS = [
+    ["calm", "Điềm tĩnh", "Giọng đều, không phán xét"],
+    ["pro", "Chuyên nghiệp", "Trang trọng, dùng thuật ngữ"],
+    ["confident", "Tự tin", "Khẳng định, không rào đón"],
+    ["warm", "Khích lệ", "Động viên, ghi nhận nỗ lực"],
+    ["empathy", "Thấu cảm", "Lắng nghe, công nhận cảm xúc"],
+    ["excited", "Hào hứng", "Năng lượng cao, nhiều cảm thán"],
+    ["urgent", "Khẩn cấp", "Ngắn, nhấn thời hạn"],
+    ["neutral", "Trung tính", "Không sắc thái, chỉ thông tin"],
+  ];
+  const CATS = [
+    "Nấu ăn","Nướng bánh","Pha chế","Món chay","Món Âu","Món Á","Ăn kiêng","Đồ uống",
+    "Bảo quản","Dụng cụ bếp","Vệ sinh bếp","Mua sắm","Ngân sách","Thực đơn tuần",
+    "Dinh dưỡng","Dị ứng","Trẻ em","Tiệc tùng","Món Việt","Món Nhật",
+  ];
+
+  const ICONS = {
+    calm: '<path d="M3 12h18M3 6h18M3 18h18"/>',
+    pro: '<path d="M6 3h12a1 1 0 0 1 1 1v16l-7-4-7 4V4a1 1 0 0 1 1-1z"/>',
+    confident: '<path d="m5 13 4 4L19 7"/>',
+    warm: '<path d="M12 20s-7-4.5-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.5-7 9-7 9z"/>',
+    empathy: '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>',
+    excited: '<path d="m13 2-9 12h6l-1 8 9-12h-6z"/>',
+    urgent: '<path d="M12 8v5m0 3.5v.5M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+    neutral: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+  };
+  const icon = (k) => ICONS[k] ? `<svg class="opt__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>` : "";
+  const tick = `<svg class="tick" width="14" height="14" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>`;
+
+  function card(name, value, title, desc, checked) {
+    return `<label class="opt">
+      <input type="radio" name="${name}" value="${value}" ${checked ? "checked" : ""}>
+      <span class="opt__box">
+        ${icon(value)}
+        <span>
+          <span class="opt__title">${title}</span>
+          ${desc ? `<span class="opt__desc">${desc}</span>` : ""}
+        </span>
+      </span>
+      ${tick}
+    </label>`;
+  }
+
+  // ── grid 8 mood ──
+  document.getElementById("mood-grid").innerHTML =
+    MOODS.map(([k, t, d], i) => card("mood", k, t, d, i === 0)).join("");
+
+  // ── grid 20 danh mục + tìm kiếm ──
+  const catGrid = document.getElementById("cat-grid");
+  const count = document.getElementById("count");
+  const q = document.getElementById("q");
+  let chosenCat = null;
+
+  function renderCats(term = "") {
+    const t = term.trim().toLowerCase();
+    const list = CATS.filter((c) => c.toLowerCase().includes(t));
+    catGrid.innerHTML = list.length
+      ? list.map((c) => card("cat", c, c, "", chosenCat === c)).join("")
+      : `<p class="no-result">Không có danh mục nào khớp “${term}”. Thử từ khoá ngắn hơn.</p>`;
+    count.textContent = t ? `${list.length}/${CATS.length} danh mục khớp “${term}”` : `${CATS.length} danh mục`;
+  }
+  renderCats();
+  q.addEventListener("input", (e) => renderCats(e.target.value));
+  // giữ lựa chọn khi lọc lại
+  catGrid.addEventListener("change", (e) => { if (e.target.name === "cat") chosenCat = e.target.value; });
+
+  // ── đo: bao nhiêu lựa chọn NHÌN THẤY cùng lúc ──
+  const visible = (root) =>
+    [...root.querySelectorAll(".opt__title")].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight;
+    }).length;
+
+  const gridVisible = visible(document.getElementById("mood-grid"));
+  document.getElementById("m-grid").textContent =
+    `Grid: ${gridVisible}/8 lựa chọn thấy cùng lúc · cao ${Math.round(document.getElementById("mood-grid").getBoundingClientRect().height)}px`;
+  // <select> đóng chỉ hiện 1 dòng (20px cao), các option khác không nằm trong DOM hiển thị
+  const sel = document.getElementById("mood-select");
+  document.getElementById("m-dropdown").textContent =
+    `Dropdown đóng: 1/8 lựa chọn thấy · cao ${Math.round(sel.getBoundingClientRect().height)}px · phải bấm để xem 7 cái còn lại`;
+</script>
+</body>
+</html>

@@ -16,6 +16,8 @@ Nguồn: palette do khách cung cấp (người làm design gợi ý). Ba màu c
 | Chữ phụ | — | Slate | `#536573` | Mô tả, caption |
 | Chữ phụ trên nền tối | — | Fog | `#C9D2DA` | Đoạn văn trên section navy |
 | Trang trí | — | Steel | `#84919B` | Icon, viền đậm, chữ ≥ 24px. **Không** dùng cho chữ nhỏ trên nền trắng |
+| Lỗi | — | Danger | `#B3261E` | Trạng thái lỗi, vạch gauge mức kém — **không** dùng lime cho đồ hoạ trạng thái |
+| Cảnh báo | — | Warning | `#A8560B` | Trạng thái cần chú ý |
 
 Màu phụ trong palette gốc (dùng rất ít): Phthalo `#1C3F20`, Blue `#2787D8`, Orange `#D87827`.
 
@@ -33,6 +35,9 @@ Màu phụ trong palette gốc (dùng rất ít): Phthalo `#1C3F20`, Blue `#2787
 | Fog `#C9D2DA` | Navy | 10.47:1 | AAA |
 | Steel `#84919B` | White | 3.23:1 | Chỉ AA cho chữ lớn |
 | Steel | Navy | 4.96:1 | AA |
+| Danger `#B3261E` | White | 6.54:1 | AA (thêm 2026-12-08 cho trạng thái lỗi) |
+| Warning `#A8560B` | White | 5.25:1 | AA (thêm 2026-12-08) |
+| Lime `#30D848` | White | **1.90:1** | **FAIL cả mức 3:1 cho đồ hoạ** → không dùng lime làm vạch gauge/biểu đồ trên nền trắng; dùng Lime Deep hoặc Danger/Warning |
 
 ## Quy tắc dùng
 

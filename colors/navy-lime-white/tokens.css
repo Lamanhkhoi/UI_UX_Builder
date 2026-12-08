@@ -12,6 +12,8 @@
   --color-fog: #C9D2DA;        /* chữ phụ trên nền navy, 10.47:1 */
   --color-steel: #84919B;      /* icon/viền; chữ chỉ khi >= 24px trên nền trắng */
   --color-line: #DFE4E8;       /* viền mảnh */
+  --color-danger: #B3261E;     /* lỗi, 6.54:1 trên trắng */
+  --color-warning: #A8560B;    /* cảnh báo, 5.25:1 trên trắng */
 
   /* Vai trò (dùng các biến này trong component, không dùng màu thô) */
   --bg: var(--color-white);

@@ -23,6 +23,9 @@ Màu trong component **chỉ dùng biến vai trò** (`--text`, `--accent`, `--b
 
 | Style | Loại | Component | Trạng thái | Dùng ở |
 |---|---|---|---|---|
-| — | — | Chưa có. Component đầu tiên sẽ là navbar dropdown của PHTSO, sau khi khách chốt phương án | — | — |
+| corporate-b2b-navy | indicator | [score-gauge](corporate-b2b-navy/indicator/score-gauge/) | đủ trạng thái (default/loading/empty/3 mức) | chưa dùng |
+| corporate-b2b-navy | form | [option-grid](corporate-b2b-navy/form/option-grid/) | đủ trạng thái (selected/disabled/empty/tìm kiếm) | chưa dùng |
+
+Nguồn tham khảo code: `Kedhareswer/platform-prompt-alchemy-lab` và `interactive-periodic-table` (MIT) — xem `learn/notes/2026-12-08-kedhar-ui-patterns.md`.
 
 Khi có từ 20 component trở lên thì làm một trang `gallery.html` để xem tất cả. Chưa cần làm sớm.

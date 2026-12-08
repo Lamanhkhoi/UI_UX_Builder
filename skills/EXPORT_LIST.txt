@@ -14,6 +14,7 @@ design/ui-ux-learning-intake
 design/ui-motion-craft
 design/cinematic-scroll-motion
 design/ui-visual-design
+design/ui-selection-and-scores
 
 # KHÔNG export: design/motionsites-web-builder
 # Instruction/code của nó là MIT nhưng thư mục examples/ + media/ là © MotionSites

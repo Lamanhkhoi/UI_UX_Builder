@@ -1,14 +1,24 @@
 ---
 name: ui-ux-builder-toolbox
 description: "Use when saving work to Khoi's UI_UX_Builder repo."
-version: 1.0.0
+version: 1.1.0
 author: hermes-uiuxbuilder
 license: MIT
+metadata:
+  hermes:
+    tags: [ui-ux, repo, toolbox, export, git]
+    related_skills: [ui-ux-learning-intake, client-portfolio-site, ui-motion-craft]
 ---
 
 # UI_UX_Builder toolbox repo
 
 Khoi's long-lived UI/UX toolbox: `C:\UI_UX_Builder\UI_UX_Builder` (GitHub `Lamanhkhoi/UI_UX_Builder`, branch `main`). Read its `README.md` and `CONVENTIONS.md` before adding anything.
+
+## When to Use
+
+- Saving any palette, font, animation, style, component, client-project artifact or learned note into the repo.
+- Exporting Hermes skills into the repo's `skills/`.
+- Learning from a source: also load `ui-ux-learning-intake` (it owns the learn procedure; this skill owns placement, privacy and commit rules).
 
 ## Where things go
 
@@ -17,7 +27,7 @@ Khoi's long-lived UI/UX toolbox: `C:\UI_UX_Builder\UI_UX_Builder` (GitHub `Laman
 | Client project (discovery, IA, mockups) | `projects/<name>/01-discovery`, `02-ia`, `03-mockups`, `04-design-system` |
 | Client data, decisions log, original docs | `projects/<name>/private/` (gitignored while repo is public) |
 | Khoi's own products | `builder/` |
-| Material to study | `learn/inbox` -> note in `learn/notes` -> `learn/done` |
+| Material to study | `learn/inbox` -> note folder `learn/notes/<YYYY-MM-DD-topic>/` (`README.md` + runnable `demo.html`) -> `learn/done`; cloned source repos in `learn/sources/` (gitignored, read-only reference) |
 | Palette | `colors/<name>/README.md` + `tokens.css` (role variables, measured contrast) |
 | Font card | `fonts/<name>/README.md` (license, Vietnamese test string) |
 | Animation | `animations/<canonical-name>/README.md` + `demo.html` |
@@ -34,6 +44,8 @@ Every new library item: copy the folder's `_TEMPLATE.md`, then add a row to the 
 - Measure contrast with `python tools/contrast.py --table ...` before writing any colour claim.
 - Third-party skills: read the vendor LICENSE before exporting one. MIT frequently covers the instructions/code but carves out `examples/` and `media/` (© the vendor, "use in sites you build" only) — those must not enter the public repo. Record the exclusion as a comment block in `skills/EXPORT_LIST.txt` next to the skill name so a later session does not add it back.
 - Commit locally only; give Khoi a title + description for GitKraken. Never push.
+- Stage explicit paths (`git add learn/README.md skills/ ...`), never `git add -A` / `git add .`: a parallel session's untracked folders get swept into your commit. If it happened, `git reset --soft HEAD~1`, `git restore --staged <their paths>`, recommit, and tell Khoi which folders you left untouched.
+- Keep Hermes skill files LF. The `patch` tool can rewrite a SKILL.md with CRLF on Windows, which makes the next export show a whole-file diff; after patching a skill, normalise it to LF (Python with a `C:/...` path) before `export-skills.sh`, then re-run the export and confirm `git status` is clean for that skill.
 - `.gitattributes` keeps `*.sh` LF; core.autocrlf is on.
 
 ## Pitfalls

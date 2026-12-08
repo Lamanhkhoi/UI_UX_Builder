@@ -89,7 +89,8 @@ Topic skills (one per topic, grow over time): motion -> `ui-motion-craft` (micro
 
 1. Move inbox file -> `learn/done/`, add row to `learn/README.md` table (source, date, became what).
 2. New UI/UX skill -> add to `skills/EXPORT_LIST.txt`; run `bash tools/export-skills.sh` (must say `privacy scan: clean`).
-3. `git add` + commit locally; never push. Give Khoi title + description for GitKraken.
+3. Stage the explicit paths you touched (never `git add -A`; see `ui-ux-builder-toolbox`), commit locally, never push. Give Khoi title + description for GitKraken.
+3b. When the protocol itself changes (new rule from Khoi), update all four copies together: this SKILL.md, `learn/SESSION_RULE.md` (the paste-into-other-sessions block), `learn/_TEMPLATE.md` / `learn/README.md`, and one Hindsight retain. A rule changed in only one place drifts and other sessions follow the stale copy.
 4. Delete temp files in `$TMPDIR/<slug>/`.
 5. Report to Khoi: learned (bullets), saved where (paths, skill names), not verified, suggested use in current projects.
 
