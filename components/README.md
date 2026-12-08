@@ -25,10 +25,16 @@ Màu trong component **chỉ dùng biến vai trò** (`--text`, `--accent`, `--b
 |---|---|---|---|---|
 | corporate-b2b-navy | indicator | [score-gauge](corporate-b2b-navy/indicator/score-gauge/) | đủ trạng thái (default/loading/empty/3 mức) | chưa dùng |
 | corporate-b2b-navy | form | [option-grid](corporate-b2b-navy/form/option-grid/) | đủ trạng thái (selected/disabled/empty/tìm kiếm) | chưa dùng |
-| neutral | navigation | [pill-navbar](neutral/navigation/pill-navbar/) | đủ trạng thái + mobile sheet + dark | chưa dùng (bài học) |
-| neutral | navigation | [glass-menu](neutral/navigation/glass-menu/) | mở/đóng, inert, Escape, bấm ngoài, dark | chưa dùng (bài học) |
-| neutral | section | [feature-accordion](neutral/section/feature-accordion/) | tự chuyển + tạm dừng + bàn phím + dark | chưa dùng (bài học) |
-| neutral | form | [stepper-form](neutral/form/stepper-form/) | lỗi/hợp lệ/đang kiểm tra/đang gửi/lỗi máy chủ/xong | chưa dùng (bài học) |
+| neutral | navigation | [pill-navbar](neutral/navigation/pill-navbar/) | đợt 1 (21stdev): đủ trạng thái + mobile sheet + dark | chưa dùng (bài học) |
+| neutral | navigation | [glass-menu](neutral/navigation/glass-menu/) | đợt 1 (21stdev): mở/đóng, inert, Escape, bấm ngoài, dark | chưa dùng (bài học) |
+| neutral | section | [feature-accordion](neutral/section/feature-accordion/) | đợt 1 (21stdev): tự chuyển + tạm dừng + bàn phím + dark | chưa dùng (bài học) |
+| neutral | form | [stepper-form](neutral/form/stepper-form/) | đợt 1 (21stdev): lỗi/hợp lệ/đang kiểm tra/đang gửi/lỗi máy chủ/xong | chưa dùng (bài học) |
+| neutral | action | [button](neutral/action/button/) | đợt 2 (shadcn): 6 variant × 4 size, đủ trạng thái, truncate | chưa dùng (bài học) |
+| neutral | data-display | [badge](neutral/data-display/badge/) | đợt 2 (shadcn): 5 variant, dot, 2 size | chưa dùng (bài học) |
+| neutral | feedback | [alert](neutral/feedback/alert/) | đợt 2 (shadcn): 3 mức, có action, role đúng | chưa dùng (bài học) |
+| neutral | form | [field](neutral/form/field/) | đợt 2 (shadcn): label/input/textarea, ARIA tự nối, error | chưa dùng (bài học) |
+
+Kiến trúc chung của nhóm `neutral`: **structure trong `styles.css`, skin trong `[data-variant]`/`[data-size]`** — màu chỉ qua biến vai trò. Skill `ui-component-library` giải thích lý do (lấy từ shadcn v4).
 
 Style `neutral` dùng token [`colors/neutral-ink`](../colors/neutral-ink/) (light + dark). Mỗi component có `styles.css` dùng chung cho `demo.html` và `Component.jsx`, chỉ đọc biến vai trò. Muốn đổi sang màu brand thì viết file token khác cùng tên biến, không sửa component. Bản React chạy thử bằng [`tools/react-check`](../tools/react-check/).
 

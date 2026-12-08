@@ -1,0 +1,44 @@
+/* badge — dùng chung cho demo.html và Component.jsx.
+   Màu: chỉ biến vai trò từ colors/neutral-ink/tokens.css.
+   Ý tưởng từ shadcn/ui (MIT, commit c666d3c) — viết lại.
+   Badge KHÔNG phải nút: không có hover/active, không focus. Nếu bấm được thì dùng button. */
+
+.ui-badge {
+  --bg: var(--accent);
+  --fg: var(--on-accent);
+  --border: transparent;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;          /* pill: badge luôn tròn, khác nút (8px) để mắt tách vai trò */
+  background: var(--bg);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;             /* 16/12 = 1.33, đủ thoáng cho badge 1 dòng */
+  letter-spacing: 0.01em;        /* chữ nhỏ: tracking 0 hoặc hơi mở, không âm */
+  white-space: nowrap;
+}
+
+.ui-badge > svg { flex: none; inline-size: 12px; block-size: 12px; }
+
+/* biến thể */
+.ui-badge[data-variant="secondary"] { --bg: var(--bg-subtle); --fg: var(--text); --border: var(--border); }
+.ui-badge[data-variant="outline"]   { --bg: transparent; --fg: var(--text); --border: var(--border-strong); }
+.ui-badge[data-variant="success"]   { --bg: color-mix(in oklab, var(--success) 14%, transparent); --fg: var(--success); }
+.ui-badge[data-variant="danger"]    { --bg: color-mix(in oklab, var(--danger) 14%, transparent); --fg: var(--danger); }
+
+/* kích thước */
+.ui-badge[data-size="sm"] { padding: 1px 6px; font-size: 11px; line-height: 15px; }
+
+/* chấm trạng thái: dùng khi badge là "trạng thái sống", không phải nhãn phân loại */
+.ui-badge__dot { inline-size: 6px; block-size: 6px; border-radius: 50%; background: currentColor; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-badge__dot { animation: none !important; }
+}

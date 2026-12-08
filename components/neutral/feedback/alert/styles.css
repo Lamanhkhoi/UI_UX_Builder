@@ -1,0 +1,57 @@
+/* alert — dùng chung cho demo.html và Component.jsx.
+   Màu: chỉ biến vai trò từ colors/neutral-ink/tokens.css.
+   Ý tưởng từ shadcn/ui (MIT, commit c666d3c) — viết lại.
+   Alert là khối thông báo TĨNH trong trang. Toast (nổi, tự mất) là component khác. */
+
+.ui-alert {
+  --fg: var(--text);
+  --accent-line: var(--border-strong);
+  --bg: var(--bg-subtle);
+
+  display: grid;
+  grid-template-columns: auto 1fr;       /* icon + nội dung; không icon thì 1 cột */
+  gap: 0 12px;                            /* ngang 12, dọc 0 vì title/desc tự có margin */
+  align-items: start;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  /* viền trái 3px = mức độ; phần còn lại trung tính để không thành "hộp màu" */
+  border-inline-start: 3px solid var(--accent-line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ui-alert:not(:has(> svg)) { grid-template-columns: 1fr; }
+
+.ui-alert > svg {
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: 1px;
+  color: var(--accent-line);
+}
+
+.ui-alert__title { font-weight: 500; margin: 0; }
+.ui-alert__desc { margin: 2px 0 0; color: var(--text-muted); }
+.ui-alert__action { grid-column: 2; margin-block-start: 10px; }
+.ui-alert:not(:has(> svg)) .ui-alert__action { grid-column: 1; }
+
+/* biến thể: cùng cấu trúc, chỉ đổi màu đường kẻ + icon + nền nhạt */
+.ui-alert[data-variant="info"] {
+  --accent-line: var(--text);
+  --bg: var(--bg-subtle);
+}
+.ui-alert[data-variant="success"] {
+  --accent-line: var(--success);
+  --bg: color-mix(in oklab, var(--success) 8%, var(--bg));
+}
+.ui-alert[data-variant="danger"] {
+  --accent-line: var(--danger);
+  --bg: color-mix(in oklab, var(--danger) 8%, var(--bg));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-alert { transition: none; }
+}

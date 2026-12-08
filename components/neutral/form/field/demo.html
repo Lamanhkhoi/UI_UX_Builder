@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>field — demo</title>
+<link rel="stylesheet" href="../../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+         font-family: Inter, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; }
+  .wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 20px; }
+  h1 { font-size: 16px; font-weight: 500; margin: 0 0 4px; }
+  header p { margin: 0; font-size: 13px; color: var(--text-muted); }
+  section { border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: grid; gap: 16px; }
+  h2 { font-size: 12px; font-weight: 500; margin: 0; color: var(--text-muted); }
+  .grid2 { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+  .out { padding: 10px 12px; border: 1px dashed var(--border-strong); border-radius: 8px;
+         font-size: 13px; color: var(--text-muted); min-height: 20px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>field</h1>
+    <p>Label + control + hint/error nối ARIA sẵn. Cao 36px bằng button md để form không lệch hàng.</p>
+  </header>
+
+  <section>
+    <h2>Trạng thái</h2>
+
+    <div class="ui-field" data-invalid="false" style="--id:1">
+      <label class="ui-field__label" for="f1">Tên công thức <span class="ui-field__req" aria-hidden="true">*</span><span class="sr-only">(bắt buộc)</span></label>
+      <input class="ui-field__control" id="f1" aria-describedby="f1-hint" aria-required="true" placeholder="Ví dụ: Phở bò Hà Nội">
+      <p class="ui-field__hint" id="f1-hint">Tối đa 60 ký tự, ghi đúng tên món.</p>
+    </div>
+
+    <div class="ui-field" data-invalid="false">
+      <label class="ui-field__label" for="f2">Đã nhập</label>
+      <input class="ui-field__control" id="f2" value="Bánh mì chảo Sài Gòn">
+      <p class="ui-field__hint">Không có hint khi đã nhập cũng được — đừng lặp lại điều người dùng thấy.</p>
+    </div>
+
+    <div class="ui-field" data-invalid="true">
+      <label class="ui-field__label" for="f3">Email liên hệ</label>
+      <input class="ui-field__control" id="f3" type="email" value="khoi@" aria-invalid="true" aria-describedby="f3-err">
+      <p class="ui-field__error" id="f3-err" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3.5v.5"/></svg>
+        Email chưa đúng định dạng — cần phần sau dấu @.
+      </p>
+    </div>
+
+    <div class="ui-field" data-invalid="false" data-disabled="true">
+      <label class="ui-field__label" for="f4">Mã công thức</label>
+      <input class="ui-field__control" id="f4" value="REC-2026-0148" disabled>
+      <p class="ui-field__hint">Mã do hệ thống sinh, không sửa được.</p>
+    </div>
+
+    <div class="ui-field" data-invalid="false">
+      <label class="ui-field__label" for="f5">Cách làm</label>
+      <textarea class="ui-field__control" id="f5" rows="3" aria-describedby="f5-hint">Đun nước dùng 6 tiếng, vớt bọt...</textarea>
+      <p class="ui-field__hint" id="f5-hint">Ghi theo bước, mỗi bước một dòng.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Hai cột (form đăng công thức)</h2>
+    <div class="grid2">
+      <div class="ui-field" data-invalid="false">
+        <label class="ui-field__label" for="g1">Thời gian nấu</label>
+        <input class="ui-field__control" id="g1" placeholder="45 phút">
+      </div>
+      <div class="ui-field" data-invalid="false">
+        <label class="ui-field__label" for="g2">Số khẩu phần</label>
+        <input class="ui-field__control" id="g2" inputmode="numeric" placeholder="4">
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Kiểm tra XSS: nội dung người dùng không được thực thi</h2>
+    <div class="ui-field" data-invalid="false">
+      <label class="ui-field__label" for="xss">Gõ thử &lt;img src=x onerror=alert(1)&gt; rồi xem ô dưới</label>
+      <input class="ui-field__control" id="xss" placeholder="Dán thử vào đây">
+    </div>
+    <div class="out" id="xss-out" aria-live="polite">(chưa có nội dung)</div>
+    <p class="ui-field__hint">Ô dưới dùng <code>textContent</code>, không phải <code>innerHTML</code> → chuỗi hiện ra nguyên văn, script không chạy.</p>
+  </section>
+</div>
+
+<script>
+  // chỉ gán bằng textContent: đây là cách đúng để render dữ liệu người dùng
+  const xin = document.getElementById("xss");
+  const xout = document.getElementById("xss-out");
+  xin.addEventListener("input", () => {
+    xout.textContent = xin.value || "(chưa có nội dung)";
+  });
+</script>
+</body>
+</html>

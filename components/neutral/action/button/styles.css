@@ -1,0 +1,149 @@
+/* button — dùng chung cho demo.html và Component.jsx.
+   Màu: CHỈ biến vai trò từ colors/neutral-ink/tokens.css (light + [data-theme="dark"]).
+   Nguyên tắc lấy từ shadcn/ui (MIT, commit c666d3c): tách STRUCTURE khỏi SKIN —
+   ở đây là class .ui-btn (cấu trúc) + [data-variant]/[data-size] (da).
+   Không viết hex, không viết màu thương hiệu vào component. */
+
+.ui-btn {
+  /* thang đo: mọi bậc là bội của 4px. md = 36 cao, lg = 44 = ngưỡng touch target */
+  --h: 36px;
+  --px: 16px;
+  --gap: 8px;
+  --radius: 8px;
+  --bg: var(--accent);
+  --fg: var(--on-accent);
+  --border: transparent;
+  --bg-hover: color-mix(in oklab, var(--accent) 88%, var(--bg));
+  --fg-hover: var(--on-accent);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  box-sizing: border-box;        /* tự chứa: không dựa vào reset toàn cục của dự án */
+  block-size: var(--h);
+  padding: 0 var(--px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;              /* 14px: tracking 0, không âm */
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* 150ms: nhịp phản hồi UI, đúng khoảng 150–250ms; chỉ đổi màu, không đổi layout */
+  transition:
+    background-color 150ms cubic-bezier(.22, 1, .36, 1),
+    color 150ms cubic-bezier(.22, 1, .36, 1),
+    border-color 150ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.ui-btn > svg { flex: none; inline-size: 16px; block-size: 16px; }
+
+.ui-btn:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--bg-hover);
+  color: var(--fg-hover);
+}
+
+/* nhấn: dịch 1px. Rẻ hơn scale và không làm layout nhảy (shadcn dùng translate-y-px) */
+.ui-btn:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(1px);
+}
+
+/* focus: vòng ngoài 2px + offset 2px → thấy được cả trên nền tối và sáng */
+.ui-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.ui-btn:disabled,
+.ui-btn[aria-disabled="true"] {
+  opacity: .5;
+  pointer-events: none;
+}
+
+/* ── kích thước ─────────────────────────────────────────────── */
+.ui-btn[data-size="xs"] { --h: 28px; --px: 10px; --gap: 6px; --radius: 6px; font-size: 12px; }
+.ui-btn[data-size="xs"] > svg { inline-size: 14px; block-size: 14px; }
+.ui-btn[data-size="sm"] { --h: 32px; --px: 12px; --gap: 6px; --radius: 6px; font-size: 13px; }
+.ui-btn[data-size="sm"] > svg { inline-size: 14px; block-size: 14px; }
+.ui-btn[data-size="lg"] { --h: 44px; --px: 20px; --gap: 10px; font-size: 15px; }
+.ui-btn[data-size="icon"] { --h: 36px; padding: 0; inline-size: 36px; }
+.ui-btn[data-size="icon-sm"] { --h: 32px; --radius: 6px; padding: 0; inline-size: 32px; }
+.ui-btn[data-size="icon-lg"] { --h: 44px; padding: 0; inline-size: 44px; }
+
+/* ── biến thể ───────────────────────────────────────────────── */
+.ui-btn[data-variant="secondary"] {
+  --bg: var(--bg-subtle);
+  --fg: var(--text);
+  --border: var(--border);
+  --bg-hover: color-mix(in oklab, var(--bg-subtle) 90%, var(--text));
+  --fg-hover: var(--text);
+}
+
+.ui-btn[data-variant="outline"] {
+  --bg: transparent;
+  --fg: var(--text);
+  --border: var(--border-strong);
+  --bg-hover: var(--bg-subtle);
+  --fg-hover: var(--text);
+}
+
+.ui-btn[data-variant="ghost"] {
+  --bg: transparent;
+  --fg: var(--text);
+  --bg-hover: var(--bg-subtle);
+  --fg-hover: var(--text);
+}
+
+/* destructive: nền pha loãng + chữ màu lỗi, không phải khối đỏ đặc.
+   Lý do: đỏ đặc ở 2 nút cạnh nhau thì mắt không biết nút nào là hành động chính. */
+.ui-btn[data-variant="destructive"] {
+  --bg: color-mix(in oklab, var(--danger) 12%, transparent);
+  --fg: var(--danger);
+  --bg-hover: color-mix(in oklab, var(--danger) 20%, transparent);
+  --fg-hover: var(--danger);
+}
+
+.ui-btn[data-variant="link"] {
+  --bg: transparent;
+  --fg: var(--text);
+  --bg-hover: transparent;
+  --fg-hover: var(--text);
+  --px: 0;
+  --h: auto;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.ui-btn[data-variant="link"]:hover { text-decoration-thickness: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-btn { transition: none; }
+  .ui-btn:active:not(:disabled) { transform: none; }
+}
+
+/* Nhãn do dữ liệu sinh ra (tên danh mục, tên bộ sưu tập…) có thể dài hơn chỗ chứa.
+   Nút mặc định nowrap (đúng cho nút: chữ không được nhảy dòng), nên khi cần cắt
+   thì bọc nhãn trong .ui-btn__label và thêm .ui-btn--truncate — nút không bao giờ
+   đầy layout ra ngoài cha. Đo được: nhãn 40 ký tự làm trang tràn 27px ở 375px
+   trước khi thêm class này. */
+.ui-btn--truncate { max-inline-size: 100%; }
+.ui-btn--truncate > .ui-btn__label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ép buộc dùng được ở môi trường không hỗ trợ color-mix (rất cũ): vẫn có màu nền */
+@supports not (background: color-mix(in oklab, red, blue)) {
+  .ui-btn:hover:not(:disabled) { filter: brightness(.94); }
+}

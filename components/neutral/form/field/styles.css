@@ -1,0 +1,76 @@
+/* field — label + control + hint + error. Dùng chung cho demo.html và Component.jsx.
+   Màu: chỉ biến vai trò từ colors/neutral-ink/tokens.css.
+   Ý tưởng từ shadcn/ui (MIT, commit c666d3c: field.tsx + input.tsx) — viết lại.
+   Chiều cao control bằng đúng button md (36px) để form không lệch hàng. */
+
+.ui-field { display: grid; gap: 6px; }   /* 6: label sát control hơn so với field khác */
+.ui-field[data-disabled="true"] { opacity: .6; }
+
+.ui-field__label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text);
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+}
+.ui-field__req { color: var(--text-muted); }   /* dấu sao trung tính: không dùng màu lỗi cho "bắt buộc" */
+
+/* screen-reader only: dùng cho "(bắt buộc)" để không đọc dấu sao */
+.sr-only {
+  position: absolute; inline-size: 1px; block-size: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.ui-field__control {
+  --h: 36px;                                /* = button md */
+  --border-c: var(--border-strong);          /* viền control cần >= 3:1 */
+
+  inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;                    /* bắt buộc: input mặc định content-box ở một số UA */
+  block-size: var(--h);
+  padding: 0 12px;
+  border: 1px solid var(--border-c);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  transition: border-color 150ms cubic-bezier(.22,1,.36,1), box-shadow 150ms cubic-bezier(.22,1,.36,1);
+}
+textarea.ui-field__control { block-size: auto; min-block-size: 88px; padding: 8px 12px; resize: vertical; }
+
+.ui-field__control::placeholder { color: var(--text-muted); }
+
+.ui-field__control:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.ui-field__control:disabled {
+  background: var(--bg-subtle);
+  cursor: not-allowed;
+}
+
+/* lỗi: viền + chữ lỗi, KHÔNG chỉ đổi màu (kèm dấu ! và nội dung) */
+.ui-field[data-invalid="true"] .ui-field__control {
+  border-color: var(--danger);
+}
+.ui-field__hint { margin: 0; font-size: 12px; line-height: 1.45; color: var(--text-muted); }
+.ui-field__error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--danger);
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+}
+.ui-field__error svg { inline-size: 14px; block-size: 14px; flex: none; margin-block-start: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-field__control { transition: none; }
+}

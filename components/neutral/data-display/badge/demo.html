@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>badge — demo</title>
+<link rel="stylesheet" href="../../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+         font-family: Inter, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; }
+  .wrap { max-width: 900px; margin: 0 auto; display: grid; gap: 20px; }
+  h1 { font-size: 16px; font-weight: 500; margin: 0; }
+  header p { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+  section { border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  h2 { font-size: 12px; font-weight: 500; margin: 0 0 12px; color: var(--text-muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .card-line { display: flex; justify-content: space-between; gap: 12px; align-items: center;
+               padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .card-line:last-child { border-bottom: 0; }
+  .name { font-size: 14px; }
+  .meta { font-size: 12px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>badge</h1>
+    <p>Nhãn trạng thái/phân loại, không bấm được. Cần bấm thì dùng button size xs.</p>
+  </header>
+
+  <section>
+    <h2>Biến thể × kích thước</h2>
+    <div class="row">
+      <span class="ui-badge" data-variant="default">Món Việt</span>
+      <span class="ui-badge" data-variant="secondary">30 phút</span>
+      <span class="ui-badge" data-variant="outline">Dễ</span>
+      <span class="ui-badge" data-variant="success">Đã duyệt</span>
+      <span class="ui-badge" data-variant="danger">Bị từ chối</span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="ui-badge" data-variant="default" data-size="sm">Nhỏ</span>
+      <span class="ui-badge" data-variant="secondary" data-size="sm">sm</span>
+      <span class="ui-badge" data-variant="outline" data-size="sm">11px</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Có chấm trạng thái + icon</h2>
+    <div class="row">
+      <span class="ui-badge" data-variant="success"><span class="ui-badge__dot"></span>Đang hoạt động</span>
+      <span class="ui-badge" data-variant="secondary"><span class="ui-badge__dot"></span>Nháp</span>
+      <span class="ui-badge" data-variant="outline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg>
+        45 phút
+      </span>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin:10px 0 0">
+      Chấm chỉ dùng cho trạng thái sống (đang chạy/đang mở). Nhãn phân loại thì không cần chấm — chấm ở mọi badge thành trang trí.
+    </p>
+  </section>
+
+  <section>
+    <h2>Trong danh sách: badge phải nhỏ hơn nội dung</h2>
+    <div class="card-line">
+      <div><div class="name">Phở bò Hà Nội</div><div class="meta">Cập nhật 2 giờ trước</div></div>
+      <span class="ui-badge" data-variant="success">Đã duyệt</span>
+    </div>
+    <div class="card-line">
+      <div><div class="name">Bánh mì chảo Sài Gòn</div><div class="meta">Cập nhật hôm qua</div></div>
+      <span class="ui-badge" data-variant="secondary">Chờ duyệt</span>
+    </div>
+    <div class="card-line">
+      <div><div class="name">Bún chả que tre</div><div class="meta">Cập nhật 3 ngày trước</div></div>
+      <span class="ui-badge" data-variant="danger">Cần sửa</span>
+    </div>
+  </section>
+</div>
+</body>
+</html>

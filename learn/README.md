@@ -65,5 +65,6 @@ Nguyên tắc: **patch skill theo chủ đề có sẵn trước**; chỉ tạo 
 | [UI patterns từ Github Kedhareswer](done/2026-12-08-kedhar-ui-patterns.md) | 2026-12-08 | skill `ui-selection-and-scores`, component `score-gauge` + `option-grid` |
 | [unslop (Damir Sokolovsky, CC BY 4.0)](done/2026-12-08-anti-slop.md) | 2026-12-08 | skill `ui-anti-slop`, demo before/after `learn/notes/2026-12-08-anti-slop/` |
 | [21stdev đợt 1: navbar, menu, accordion, form (không license → tự viết lại)](done/2026-12-09-21stdev-batch-1.md) | 2026-12-09 | 4 component `components/neutral/`, token `neutral-ink`, tool `react-check`, skill `ui-forms` + cập nhật `ui-motion-craft` |
+| [shadcn/ui: kiến trúc component library (MIT)](done/2026-12-09-shadcn-ui.md) | 2026-12-09 | skill `ui-component-library`; đợt 2: `button`, `badge`, `alert`, `field` |
 
 > Tài liệu có bản quyền (sách, khóa học trả phí): khi repo còn public, chỉ để note tự viết, không để file gốc.

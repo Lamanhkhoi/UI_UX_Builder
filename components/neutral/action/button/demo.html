@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>button — demo</title>
+<link rel="stylesheet" href="../../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+         font-family: Inter, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 24px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  h1 { font-size: 16px; font-weight: 500; margin: 0; }
+  header p { margin: 0; font-size: 13px; color: var(--text-muted); flex: 1 1 300px; }
+  .theme-btn { font-size: 12px; height: 32px; padding: 0 12px; border-radius: 6px;
+               border: 1px solid var(--border-strong); background: transparent; color: var(--text); cursor: pointer; }
+  section { border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  h2 { font-size: 12px; font-weight: 500; text-transform: none; margin: 0 0 12px; color: var(--text-muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .col { display: grid; gap: 8px; }
+  .matrix { display: grid; grid-template-columns: 96px repeat(4, minmax(0, 1fr)); gap: 8px 12px; align-items: center; }
+  .matrix .label { font-size: 12px; color: var(--text-muted); font-family: ui-monospace, Consolas, monospace; }
+  .note { font-size: 12px; color: var(--text-muted); margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>button</h1>
+    <p>6 biến thể × 4 kích thước, mọi trạng thái. Hover/focus kiểm bằng chuột và Tab, không mô phỏng.</p>
+    <button class="theme-btn" id="theme" aria-pressed="false">Đổi sáng/tối</button>
+  </header>
+
+  <section>
+    <h2>Biến thể × kích thước</h2>
+    <div class="matrix" id="matrix"></div>
+  </section>
+
+  <section>
+    <h2>Trạng thái (biến thể default)</h2>
+    <div class="row">
+      <button class="ui-btn" data-variant="default" data-size="md">Bình thường</button>
+      <button class="ui-btn" data-variant="default" data-size="md" disabled>Disabled</button>
+      <button class="ui-btn" data-variant="default" data-size="md" aria-disabled="true">aria-disabled</button>
+      <a class="ui-btn" data-variant="default" data-size="md" href="#x">Là thẻ a</a>
+      <button class="ui-btn" data-variant="default" data-size="icon" aria-label="Thêm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="ui-btn" data-variant="default" data-size="lg">Lưu công thức</button>
+    </div>
+    <p class="note">Nút icon dùng <code>aria-label</code> vì không có chữ.</p>
+    <h2 style="margin-top:16px">Nhãn dài (do dữ liệu sinh ra)</h2>
+    <div style="max-inline-size:240px">
+      <button class="ui-btn ui-btn--truncate" data-variant="outline" data-size="md">
+        <span class="ui-btn__label">Thêm vào bộ sưu tập “Món Việt cho người mới”</span>
+      </button>
+    </div>
+    <p class="note">Nhãn 40 ký tự cắt bằng ellipsis trong khung 240px; trang không tràn. Nếu nhãn do Khôi viết thì ngắn lại còn 2–3 từ.</p>
+  </section>
+
+  <section>
+    <h2>Trong ngữ cảnh: hàng hành động của form</h2>
+    <div class="row">
+      <button class="ui-btn" data-variant="default" data-size="md">Đăng công thức</button>
+      <button class="ui-btn" data-variant="outline" data-size="md">Lưu nháp</button>
+      <button class="ui-btn" data-variant="ghost" data-size="md">Xem trước</button>
+      <button class="ui-btn" data-variant="link" data-size="md">Huỷ</button>
+    </div>
+    <p class="note">Một hành động chính (đặc), một phụ (viền), còn lại là ghost/link — mắt chỉ có một chỗ để bấm.</p>
+  </section>
+
+  <section>
+    <h2>Nguy hiểm</h2>
+    <div class="row">
+      <button class="ui-btn" data-variant="destructive" data-size="md">Xoá công thức</button>
+      <button class="ui-btn" data-variant="secondary" data-size="md">Giữ lại</button>
+    </div>
+  </section>
+</div>
+
+<script>
+  const VARIANTS = ["default", "secondary", "outline", "ghost", "destructive", "link"];
+  const SIZES = ["xs", "sm", "md", "lg"];
+  const matrix = document.getElementById("matrix");
+
+  // hàng đầu: nhãn cột
+  matrix.innerHTML = `<span class="label">variant / size</span>` +
+    SIZES.map((s) => `<span class="label">${s}</span>`).join("");
+
+  VARIANTS.forEach((v) => {
+    matrix.insertAdjacentHTML("beforeend", `<span class="label">${v}</span>`);
+    SIZES.forEach((s) => {
+      matrix.insertAdjacentHTML("beforeend",
+        `<div><button class="ui-btn" data-variant="${v}" data-size="${s}">Nút</button></div>`);
+    });
+  });
+
+  const root = document.documentElement;
+  const tbtn = document.getElementById("theme");
+  tbtn.addEventListener("click", () => {
+    const dark = root.getAttribute("data-theme") === "dark";
+    root.setAttribute("data-theme", dark ? "light" : "dark");
+    tbtn.setAttribute("aria-pressed", String(!dark));
+  });
+  if (new URLSearchParams(location.search).get("theme") === "dark") {
+    root.setAttribute("data-theme", "dark");
+    tbtn.setAttribute("aria-pressed", "true");
+  }
+</script>
+</body>
+</html>

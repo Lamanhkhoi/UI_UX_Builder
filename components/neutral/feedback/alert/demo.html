@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alert — demo</title>
+<link rel="stylesheet" href="../../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+         font-family: Inter, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
+  h1 { font-size: 16px; font-weight: 500; margin: 0 0 4px; }
+  header p { margin: 0; font-size: 13px; color: var(--text-muted); }
+  h2 { font-size: 12px; font-weight: 500; margin: 8px 0 0; color: var(--text-muted); }
+  .ui-alert__action .ui-btn { font-size: 13px; height: 32px; padding: 0 12px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>alert</h1>
+    <p>Khối thông báo tĩnh trong trang. Nổi + tự mất thì là toast, component khác.</p>
+  </header>
+
+  <h2>Ba mức</h2>
+  <div class="ui-alert" data-variant="info" role="status">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+    <div>
+      <p class="ui-alert__title">Bản nháp được lưu mỗi 30 giây</p>
+      <p class="ui-alert__desc">Bạn có thể đóng tab và quay lại sau, công thức vẫn còn.</p>
+    </div>
+  </div>
+
+  <div class="ui-alert" data-variant="success" role="status">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5 13 4 4L19 7"/></svg>
+    <div>
+      <p class="ui-alert__title">Đã gửi duyệt</p>
+      <p class="ui-alert__desc">Người kiểm duyệt thường phản hồi trong 24 giờ.</p>
+    </div>
+  </div>
+
+  <div class="ui-alert" data-variant="danger" role="alert">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 8v5m0 3.5v.5M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+    <div>
+      <p class="ui-alert__title">Không lưu được công thức</p>
+      <p class="ui-alert__desc">Máy chủ không phản hồi. Nội dung bạn vừa nhập vẫn còn trong trình duyệt.</p>
+    </div>
+  </div>
+
+  <h2>Có hành động</h2>
+  <div class="ui-alert" data-variant="danger" role="alert">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 8v5m0 3.5v.5M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+    <div>
+      <p class="ui-alert__title">Phiên đăng nhập đã hết hạn</p>
+      <p class="ui-alert__desc">Đăng nhập lại để tiếp tục soạn công thức.</p>
+    </div>
+    <div class="ui-alert__action">
+      <button class="ui-btn" data-variant="default" data-size="sm">Đăng nhập lại</button>
+    </div>
+  </div>
+
+  <h2>Không icon + chữ dài (nội dung do dữ liệu sinh ra)</h2>
+  <div class="ui-alert" data-variant="info" role="status">
+    <div>
+      <p class="ui-alert__title">Quy định đăng công thức đã cập nhật</p>
+      <p class="ui-alert__desc">
+        Từ ngày 01/01/2027, công thức cần ghi rõ định lượng theo gram hoặc mililit thay vì “vừa đủ”, kèm số khẩu phần và thời gian nấu thực tế. Công thức đã đăng trước mốc này không bị ẩn, nhưng khi chỉnh sửa sẽ phải bổ sung các trường còn thiếu.
+      </p>
+    </div>
+  </div>
+</div>
+</body>
+</html>
