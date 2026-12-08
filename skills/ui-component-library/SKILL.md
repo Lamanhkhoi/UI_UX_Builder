@@ -1,7 +1,7 @@
 ---
 name: ui-component-library
 description: "Use when building or theming a reusable component set."
-version: 1.0.0
+version: 1.1.0
 author: hermes-uiuxbuilder
 license: MIT
 platforms: [linux, macos, windows]
@@ -142,7 +142,77 @@ wrapper renders everything inside with dark tokens — useful for a dark footer 
 featured pricing card on a light page. Don't restyle per-component for a dark
 band; wrap it.
 
-## 10. Verify a component before it ships
+## 10. Style layer is geometry, theme layer is colour
+
+The clean cut is **theme = colour, style = shape**. shadcn ships one component
+API with 8 style files; measured from `registry/styles/style-*.css`, the `default`
+button is:
+
+| style | default | lg | radius | text |
+|---|---|---|---|---|
+| mira | **28px** | 32px | md | 12px |
+| nova | 32px | 36px | lg (8px) | 14px |
+| lyra | 32px | 36px | **0** | 12px |
+| rhea | 32px | 36px | 2xl | 14px |
+| vega | 36px | 40px | md | 14px |
+| maia / luma | 36px | 40px | **pill** | 14px |
+| sera | **40px** | 44px | **0** | 12px |
+
+Same props, same variant names: 28 → 40px height (1.43×), 0 → pill radius.
+That is why a style must not be built from token values — height, padding,
+radius and font size belong to the style layer. Practical test before claiming
+"changing one file re-skins everything": render the same markup under two style
+blocks and read `getBoundingClientRect().height` + computed radius. Ours:
+`learn/notes/2026-12-09-shadcn-ui/demo.html` (28 / 36 / 40px measured).
+
+Colour compression note: `destructive` in mira is `bg-destructive/10` +
+`text-destructive`, not a solid red block — a solid danger fill competes with the
+primary CTA for the same attention slot.
+
+## 11. Registry: distributing a set without copy-paste
+
+A registry has two forms: **source** (authored `registry.json`, may use
+`include`) and **built** (`public/r/*.json` for consumers).
+
+```json
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "acme", "homepage": "https://acme.com",
+  "items": [{
+    "name": "login-form", "type": "registry:block",
+    "dependencies": ["zod"],
+    "registryDependencies": ["button", "input"],
+    "files": [{ "path": "blocks/login-form.tsx", "type": "registry:block" }],
+    "cssVars": { "light": { "brand": "oklch(0.62 0.18 250)" } }
+  }]
+}
+```
+
+Rules that matter:
+
+- `registryDependencies` are **item addresses**, not paths: `button` = official
+  shadcn, `@acme/card` = namespace, `owner/repo/item#ref` = GitHub. Never `./bar`.
+- An address ending in `.json` is treated as a **file path**, not an item.
+- Item types: `registry:ui|block|lib|hook|file|page|theme|style|font|item`.
+  `registry:file` and `registry:page` require a `target`.
+- `cssVars` ships `light`/`dark` overrides so a component arrives with its theme.
+- GitHub registries: **resolve the ref to a commit SHA first** (`git ls-remote`)
+  and read every file at that SHA. `raw.githubusercontent.com` caches branch-like
+  refs for minutes, so a multi-file install can mix two commits.
+- Duplicate item names fail across the whole resolved registry — good, it means
+  `include` splits files without silently shadowing.
+
+Preview before writing, always through the CLI (never fetch raw files by hand):
+`add <item> --dry-run`, `--diff <file>` (implies dry-run, also diffs `globals.css`),
+`--view` to read source, `registry validate`. Preset switching has three modes —
+`apply` (overwrite all), `init --force --no-reinstall` + smart merge (keep edits),
+or skip (config only).
+
+**When it's worth it:** a registry pays off once the set is shared across more
+than one project or more than ~2 consumers. Below that, a component folder plus a
+README beats the JSON plumbing.
+
+## 12. Verify a component before it ships
 
 | Check | How |
 |---|---|
@@ -169,6 +239,12 @@ band; wrap it.
   build rendered with UA colours until the entry imported `styles.css`; the
   check passed `__errs = []` while the component was unstyled — a green test on
   a broken screen. Always screenshot too.
+- **Grid child with long content overflows the page.** A `<pre>` block (or a wide
+  table) inside `display: grid` pushed a demo to `scrollWidth` 750 on a 375px
+  viewport: grid children default to `min-width: auto`, so the track grows instead
+  of the block scrolling. Fix: `grid-template-columns: minmax(0, 1fr)` plus
+  `min-width: 0` on the child, and wrap wide tables in `overflow-x: auto`. Flex
+  rows have the same trap (`min-width: 0` on the flex item).
 - **Copying the shadcn `asChild` API into a non-Radix codebase.** Without
   `Slot`, use an `as` / `render` prop; keep `type="button"` as the default so a
   button inside a form doesn't submit it.
@@ -177,8 +253,12 @@ band; wrap it.
 
 - shadcn/ui — MIT, https://github.com/shadcn-ui/ui commit `c666d3c`:
   `skills/shadcn/design-system.md` (role mapping, radius pinning, type
-  utilities, focus), `skills/shadcn/customization.md` (variable layers,
-  dark mode, update workflow), `apps/v4/registry/bases/radix/ui/*.tsx`
+  utilities, focus),  `skills/shadcn/customization.md` (variable layers,
+  dark mode, update workflow), `skills/shadcn/registry.md` (registry.json,
+  item types, address schemes, GitHub SHA pinning), `skills/shadcn/cli.md`
+  (dry-run/diff/view, preset switching), `skills/shadcn/design-system-page.md`
+  (page outline, pinned states via `data-preview`, edge-case table),
+  `apps/v4/registry/bases/radix/ui/*.tsx`
   (data-slot API), `apps/v4/registry/styles/style-*.css` (structure/skin split,
   8 styles: vega, nova, maia, lyra, mira, luma, rhea, sera).
 - Our implementation: `components/neutral/{action/button,data-display/badge,feedback/alert,form/field}/`.

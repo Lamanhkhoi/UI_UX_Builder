@@ -3,7 +3,7 @@
 Nguồn: `github.com/shadcn-ui/ui` — MIT, commit `c666d3c`, tạo 2023-01-04, 129.9k★, 144 releases
 Loại: code repo (monorepo pnpm: `apps/v4` docs+registry, `packages/shadcn` CLI, `skills/`, `templates/`)
 Ngày học: 2026-12-09 · Bản quyền: **MIT** → được copy code, phải giữ credit + commit hash
-Đọc hết chưa: **hết** `skills/shadcn/design-system.md` (395 dòng), `skills/shadcn/customization.md` (211); đọc một phần `registry/bases/radix/ui/{button,input,badge}.tsx` (59/18/44 dòng) và `registry/styles/style-mira.css` (grep phần button/field/input). **Chưa đọc**: `skills/shadcn/registry.md` (277), `cli.md` (291), `design-system-page.md` (268), `mcp.md`, `skills/migrate-radix-to-base/*`, toàn bộ `templates/` (10 scaffold), 8 style CSS còn lại.
+Đọc hết chưa: **5/9 file skill đã đọc hết** — `skills/shadcn/design-system.md` (395 dòng), `customization.md` (211), `registry.md` (277), `cli.md` (291), `design-system-page.md` (268) = **1.442 dòng toàn văn**; đọc một phần `registry/bases/radix/ui/{button,input,badge}.tsx` + grep `style-*.css`. **Chưa đọc**: `mcp.md` (105), `skills/migrate-radix-to-base/*` (2.789 dòng), 7/8 `style-*.css`, `templates/` (268 file), 387 file `.mdx` docs, phần lớn `apps/v4/app`.
 
 ## Ý chính (tối đa 7)
 
@@ -35,6 +35,73 @@ Ngày học: 2026-12-09 · Bản quyền: **MIT** → được copy code, phải
 | Radius pin / type utility | khi làm design system riêng cho PHTSO hoặc portfolio |
 | Skill | `ui-component-library` (mới) |
 
+## Phân phối & trang showcase (đọc tiếp 2026-12-09)
+
+Ba file đọc nốt, và cái đáng giá nhất trong đó là **cách họ nghĩ về "style"**.
+
+### Style = hình học, theme = màu (bằng chứng đo được)
+
+Cùng component `button`, cùng tên `variant`/`size`, 8 file style cho ra 8 hình học khác nhau (`registry/styles/style-*.css`, grep `.cn-button` / `.cn-button-size-default` / `.cn-button-size-lg`):
+
+| style | default | lg | radius | text |
+|---|---|---|---|---|
+| mira | **28px** | 32px | md | 12px |
+| nova | 32px | 36px | lg 8px | 14px |
+| lyra | 32px | 36px | **0** | 12px |
+| rhea | 32px | 36px | 2xl | 14px |
+| vega | 36px | 40px | md | 14px |
+| maia / luma | 36px | 40px | **pill** | 14px |
+| sera | **40px** | 44px | **0** | 12px |
+
+Biên độ 28 → 40px (1.43×), radius 0 → pill. → **height/padding/radius/font-size thuộc style layer, không thuộc token**. Token lo màu + dark mode.
+
+Demo chứng minh (đo thật bằng `getBoundingClientRect`): `demo.html` — cùng markup `.ui-btn`, ba khung đặt 4 biến CSS → ra **28 / 36 / 40px**, bo 6/8/12, chữ 12/14/14. Ảnh: `preview.png`.
+
+Chi tiết màu: `destructive` của mira là `bg-destructive/10` + `text-destructive` (**nền pha 10%**, không phải khối đỏ đặc) — khối đỏ đặc tranh chỗ attention với CTA chính.
+
+### Registry: phân phối không copy tay
+
+Hai dạng: **source** (`registry.json` do mình viết, có thể `include`) và **built** (`public/r/*.json` cho consumer).
+
+```json
+{ "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "acme", "homepage": "https://acme.com",
+  "items": [{ "name": "login-form", "type": "registry:block",
+    "dependencies": ["zod"], "registryDependencies": ["button", "input"],
+    "files": [{ "path": "blocks/login-form.tsx", "type": "registry:block" }],
+    "cssVars": { "light": { "brand": "oklch(0.62 0.18 250)" } } }] }
+```
+
+Các rule đáng nhớ — `registry.md` dòng 129–196:
+- `registryDependencies` là **địa chỉ item**, không phải path: `button` (official shadcn), `@acme/card` (namespace), `owner/repo/item#ref` (GitHub). **Không** `./bar`.
+- Địa chỉ kết thúc `.json` → bị coi là **file path**, không phải item (`acme/ui/data/schema.json`).
+- Item type: `registry:ui|block|lib|hook|file|page|theme|style|font|item`; `registry:file`/`page` bắt buộc có `target`.
+- `cssVars` mang `light`/`dark` → component đi kèm theme của nó.
+- **GitHub registry phải resolve ref → commit SHA trước** (`git ls-remote`) rồi đọc mọi file ở SHA đó: `raw.githubusercontent.com` cache ref dạng branch vài phút → cài nhiều file có thể trộn 2 commit (`registry.md:218-237`).
+- Trùng tên item ở 2 file `include` → **fail cả registry** (không shadow âm thầm).
+
+### CLI: xem trước, đừng fetch tay
+
+`cli.md` dòng 66 cảnh báo rõ: **không tự fetch raw file từ GitHub** để so sánh. Dùng `add <item> --dry-run` (xem sẽ ghi gì), `--diff <file>` (implied dry-run, diff được cả `globals.css`), `--view` (xem source), `registry validate`.
+
+Đổi preset có 3 chế độ (`cli.md:283-289`): `apply` (ghi đè hết), `init --force --no-reinstall` + smart merge (giữ sửa local), hoặc skip (chỉ config + CSS vars). Preset code là **opaque** — không decode thủ công.
+
+`--base` (`base`|`radix`|`aria`|`ui-sdk`) đổi **API component**, không phải chỉ tuỳ chọn build → đổi base là đổi props.
+
+### Trang design system (áp cho `components/gallery.html` sau này)
+
+`design-system-page.md` — trật tự bắt buộc: **foundations → components → compositions**. 8 principle đáng nhớ nhất:
+1. Foundation trước (màu/typo/spacing/radius/elevation/motion/icon).
+2. **Role, không phải palette**: mỗi màu hiện thành cặp surface + foreground + contrast đo được; palette thô để sau.
+3. Mở đầu bằng ca thường gặp, rồi variant theo thứ tự ưu tiên, rồi size, rồi state.
+4. **Pin state không cần tương tác** bằng `data-preview` (override `hover`/`focus-visible`/`active` qua `@custom-variant`), nhãn state đặt ngoài component.
+5. **Không render mọi tổ hợp**: primitive = ma trận variant × state; composed = ví dụ điển hình + thêm dần. Material 3 đã cắt từ 700+ variant xuống ~45.
+6. Nội dung thật, gồm ca xấu: chữ dài, rỗng, lỗi, loading.
+7. Kết bằng **recipe của DESIGN.md** + 1 màn hình thật dựng chỉ từ token + component — nếu không dựng được thì mapping token còn thiếu.
+8. Biến Do/Don't thành cặp render cạnh nhau, "Don't" dùng chữ `destructive`, không thêm màu mới.
+
+Bảng edge case bắt buộc (`design-system-page.md:199-211`): chữ dài · empty · error · loading · nhiều item · ảnh thiếu (fallback) · disabled · RTL.
+
 ## Kiểm chứng
 
 | Ý | Cách kiểm | Kết quả |
@@ -48,15 +115,18 @@ Ngày học: 2026-12-09 · Bản quyền: **MIT** → được copy code, phải
 | Contrast | `tools/contrast.py` | accent/nền 17.72:1; viền control 4.83:1 (trắng) / 3.96:1 (tối); danger 6.57:1; success 5.69:1 |
 | Không tràn | 375 / 768 / 1280 | `scrollWidth == clientWidth` cả 3 mốc (sau khi sửa) |
 | XSS | gõ `<img src=x onerror=alert(1)>` vào input | `window.__xss = 0`, output có 0 phần tử con |
-| Registry/CLI (`registry.md`, `cli.md`) | chưa đọc | **chưa kiểm chứng** |
-| 8 style CSS còn lại, 10 template | chưa đọc | **chưa kiểm chứng** |
+| Registry/CLI (`registry.md`, `cli.md`) | đọc toàn văn 277 + 291 dòng | hiểu + ghi rule vào skill; **chưa chạy `npx shadcn build/validate`** (chưa có registry.json thật) |
+| Style layer (8 file `style-*.css`) | grep `.cn-button`, `.cn-button-size-*` | default 28→40px, radius 0→pill, text 12→14px |
+| Demo style-layer (`demo.html`) | `getBoundingClientRect` trong browser | 3 khung đo được **28 / 36 / 40px**, bo 6/8/12, chữ 12/14/14 |
+| Demo không tràn | 375 / 768 / 1280 | `scrollWidth == clientWidth` cả 3 mốc (sau khi thêm `min-width: 0`) |
+| `mcp.md`, `migrate-radix-to-base`, `templates/`, 387 `.mdx` | chưa đọc | **chưa kiểm chứng** |
 
 ## Câu hỏi còn mở
 
-- Có nên port cả **8 style** thành 8 biến thể dung lượng cho `components/neutral` (đổi `styles.css` là ra nova/lyra/sera)? Hiện chỉ làm 1 bản neutral.
-- `registry.json` + CLI `add --diff` là cách phân phối component; repo Khôi copy tay. Có đáng dựng registry nội bộ khi có ~20 component không?
-- shadcn v4 chuyển sang **Base UI / UI SDK** (không chỉ Radix) — `bases/{base,radix,aria,ui-sdk}`. Có ảnh hưởng gì nếu sau này Khôi dùng Base UI?
-- `skills/shadcn/design-system-page.md` mô tả trang showcase component — có nên làm `components/gallery.html` sớm hơn mốc 20 component?
+- ~~Có nên port cả 8 style?~~ **Đã trả lời**: không port 8 style; giữ 1 bản neutral + `demo.html` chứng minh cùng markup ra 3 hình học. Port thật chỉ khi cần một brand cụ thể.
+- ~~`registry.json` + CLI có đáng dựng?~~ **Đã trả lời**: chưa, ở mức 10 component / 1 consumer thì copy folder + README rẻ hơn. Ngưỡng đáng làm: **> 2 consumer hoặc > ~20 component**, hoặc khi cần phát cho người khác cài bằng `npx`.
+- shadcn v4 chuyển sang **Base UI / UI SDK** (`bases/{base,radix,aria,ui-sdk}`) — `--base` đổi **API props**, không chỉ build option. Chưa đọc `skills/migrate-radix-to-base/*` (2.789 dòng) nên chưa biết chi phí chuyển thật.
+- `design-system-page.md` đã cho outline 13 mục + cách pin state; **chưa dựng** `components/gallery.html`. Điều kiện để dựng: có ≥ 4 nhóm component (hiện có action, field, feedback, data-display → đủ).
 
 ## Quyết định cho từng ý
 
@@ -66,5 +136,8 @@ Ngày học: 2026-12-09 · Bản quyền: **MIT** → được copy code, phải
 | Token 2 lớp + bảng map role | skill | `ui-component-library` §3 |
 | Radius pin, type utility, focus | skill | `ui-component-library` §4–7 |
 | Control heights đi cùng nhau | skill + CSS | `ui-component-library` §6 |
-| `box-sizing` + truncate (lỗi tự gặp) | skill pitfalls + component | `ui-component-library` §Pitfalls |
-| Registry/CLI/style variants | bỏ lần này | ghi "chưa kiểm chứng" |
+| **Style = hình học, theme = màu** | skill §10 + demo đo được | `ui-component-library` §10; `demo.html` + `preview.png` |
+| **Registry + address scheme + GitHub SHA pin** | skill §11 | `ui-component-library` §11 |
+| **Trang design system (13 mục, pin state)** | ghi note, chưa dựng | `learn/notes/2026-12-09-shadcn-ui/README.md` |
+| `box-sizing` + truncate + grid `min-width:0` (lỗi tự gặp) | skill pitfalls | `ui-component-library` §Pitfalls |
+| `migrate-radix-to-base`, `mcp.md`, `templates/`, docs `.mdx` | bỏ lần này | ghi "chưa đọc" |

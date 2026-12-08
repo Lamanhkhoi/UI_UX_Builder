@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>style layer + registry — demo</title>
+<!--
+  Tự dựng lại từ skill `shadcn` của shadcn/ui (MIT, commit c666d3c):
+  - skills/shadcn/design-system.md  (style quyết định hình học)
+  - skills/shadcn/registry.md       (registry.json, item types, address schemes)
+  - skills/shadcn/cli.md            (add --dry-run/--diff)
+  Không phải code gốc. Mục đích: chứng minh bằng SỐ rằng một component API
+  có thể mang nhiều hình học, chỉ bằng cách đổi lớp CSS.
+-->
+<link rel="stylesheet" href="../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="../../../components/neutral/action/button/styles.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+         font-family: Inter, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; line-height: 1.5; }
+  .wrap { max-width: 1000px; margin: 0 auto; display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 18px; font-weight: 500; margin: 0; }
+  header p { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); max-width: 70ch; }
+  /* min-width:0 là bắt buộc: grid child mặc định min-width:auto, nên <pre> dài
+     sẽ đẩy cả track ra ngoài viewport thay vì tự cuộn bên trong. */
+  section { border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
+  .scrollx { overflow-x: auto; }
+  h2 { font-size: 13px; font-weight: 500; margin: 0 0 12px; color: var(--text-muted); }
+  .geos { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .geo { border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: grid; gap: 10px; }
+  .geo__name { font-size: 12px; color: var(--text-muted); font-family: ui-monospace, Consolas, monospace; }
+  .geo__row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .read { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  pre { margin: 0; padding: 12px; overflow-x: auto; background: var(--bg-subtle);
+        border: 1px solid var(--border); border-radius: 8px; font-size: 12px; line-height: 1.5; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--text-muted); font-weight: 500; }
+  td.num { font-variant-numeric: tabular-nums; text-align: right; }
+  .note { font-size: 12px; color: var(--text-muted); margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Một component API, ba hình học</h1>
+    <p>Cùng markup <code>&lt;button class="ui-btn" data-variant="default" data-size="md"&gt;</code>, chỉ khác 4 biến CSS trên khung cha.
+       Số dưới đây là <b>đo thật</b> bằng <code>getBoundingClientRect()</code> và <code>getComputedStyle()</code>, không viết tay.</p>
+  </header>
+
+  <section>
+    <h2>Ba lớp hình học</h2>
+    <div class="geos">
+      <div class="geo" data-geo="compact">
+        <span class="geo__name">[data-geo="compact"] — ry như mira</span>
+        <div class="geo__row">
+          <button class="ui-btn" data-variant="default" data-size="md">Lưu</button>
+          <button class="ui-btn" data-variant="outline" data-size="md">Huỷ</button>
+        </div>
+        <span class="read"></span>
+      </div>
+      <div class="geo" data-geo="base">
+        <span class="geo__name">[data-geo="base"] — bản neutral hiện tại</span>
+        <div class="geo__row">
+          <button class="ui-btn" data-variant="default" data-size="md">Lưu</button>
+          <button class="ui-btn" data-variant="outline" data-size="md">Huỷ</button>
+        </div>
+        <span class="read"></span>
+      </div>
+      <div class="geo" data-geo="airy">
+        <span class="geo__name">[data-geo="airy"] — như sera/luma</span>
+        <div class="geo__row">
+          <button class="ui-btn" data-variant="default" data-size="md">Lưu</button>
+          <button class="ui-btn" data-variant="outline" data-size="md">Huỷ</button>
+        </div>
+        <span class="read"></span>
+      </div>
+    </div>
+    <p class="note">Cùng một nút, cùng variant, cùng size. Không có class mới, không có markup riêng cho từng style.</p>
+  </section>
+
+  <section>
+    <h2>Số đo thật của 8 style gốc (đọc từ style-*.css của shadcn)</h2>
+    <div class="scrollx">
+    <table>
+      <thead><tr><th>Style</th><th>Nút default</th><th>Nút lg</th><th>Bo góc</th><th>Cỡ chữ</th></tr></thead>
+      <tbody>
+        <tr><td>vega</td><td class="num">36px</td><td class="num">40px</td><td>md (6px)</td><td>14px</td></tr>
+        <tr><td>nova</td><td class="num">32px</td><td class="num">36px</td><td>lg (8px)</td><td>14px</td></tr>
+        <tr><td>maia</td><td class="num">36px</td><td class="num">40px</td><td>pill</td><td>14px</td></tr>
+        <tr><td>lyra</td><td class="num">32px</td><td class="num">36px</td><td>0px</td><td>12px</td></tr>
+        <tr><td>mira</td><td class="num">28px</td><td class="num">32px</td><td>md</td><td>12px</td></tr>
+        <tr><td>luma</td><td class="num">36px</td><td class="num">40px</td><td>pill</td><td>14px</td></tr>
+        <tr><td>rhea</td><td class="num">32px</td><td class="num">36px</td><td>2xl</td><td>14px</td></tr>
+        <tr><td>sera</td><td class="num">40px</td><td class="num">44px</td><td>0px</td><td>12px</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">Biên độ chỉ riêng nút default: <b>28 → 40px</b> (1.43×), bo góc <b>0 → pill</b>, chữ <b>12 → 14px</b>. Đó là lý do "style" tách khỏi "theme": theme lo màu, style lo hình học.</p>
+  </section>
+
+  <section>
+    <h2>Cách phân phối: <code>registry.json</code></h2>
+    <pre>{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "khoi",
+  "homepage": "https://github.com/Lamanhkhoi/UI_UX_Builder",
+  "items": [
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [{ "path": "components/neutral/action/button/Component.jsx", "type": "registry:ui" }],
+      "cssVars": { "light": { "accent": "#18181B" }, "dark": { "accent": "#FAFAFA" } }
+    }
+  ]
+}
+
+# Soi trước khi ghi đè (đừng fetch raw file thủ công):
+npx shadcn@latest add ./button.json --dry-run
+npx shadcn@latest add ./button.json --diff button.tsx
+npx shadcn@latest registry validate ./registry.json</pre>
+    <p class="note"><code>registryDependencies</code> là <b>địa chỉ item</b> (<code>button</code>, <code>@khoi/card</code>, <code>owner/repo/item#ref</code>), không phải đường dẫn file. Địa chỉ kết thúc bằng <code>.json</code> thì bị coi là file, không phải item.</p>
+  </section>
+</div>
+
+<script>
+  // 3 lớp hình học: chỉ đổi biến, giữ nguyên markup
+  const GEO = {
+    compact: { h: "28px", px: "10px", radius: "6px", size: "12px" },
+    base:    { h: "36px", px: "16px", radius: "8px", size: "14px" },
+    airy:    { h: "40px", px: "20px", radius: "12px", size: "14px" },
+  };
+
+  document.querySelectorAll(".geo").forEach((box) => {
+    const g = GEO[box.dataset.geo];
+    box.style.setProperty("--h", g.h);
+    box.style.setProperty("--px", g.px);
+    box.style.setProperty("--radius", g.radius);
+    box.style.setProperty("font-size", g.size);
+    // .ui-btn đọc --h/--px/--radius từ chính nó, nên set lại trên .ui-btn
+    box.querySelectorAll(".ui-btn").forEach((b) => {
+      b.style.setProperty("--h", g.h);
+      b.style.setProperty("--px", g.px);
+      b.style.setProperty("--radius", g.radius);
+      b.style.fontSize = g.size;
+    });
+  });
+
+  // đọc số thật sau khi áp biến
+  document.querySelectorAll(".geo").forEach((box) => {
+    const b = box.querySelector(".ui-btn");
+    const r = b.getBoundingClientRect();
+    const cs = getComputedStyle(b);
+    box.querySelector(".read").textContent =
+      `cao ${Math.round(r.height)}px · bo ${cs.borderTopLeftRadius} · chữ ${cs.fontSize}`;
+  });
+</script>
+</body>
+</html>
