@@ -33,6 +33,18 @@
   animation: ui-menu-in 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* portal: menu nằm trong <body>, position fixed, toạ độ do JS set (top/left inline).
+   Phải reset inset của chế độ absolute ở trên, nếu không menu sẽ lệch đúng bằng
+   chiều cao trigger (inset-block-start: calc(100% + 6px) vẫn còn hiệu lực). */
+.ui-menu[data-portal="true"] {
+  position: fixed;
+  inset: auto;
+  z-index: 90;
+  transform-origin: top;
+}
+
+.ui-menu[data-portal="true"][data-placement="top"] { transform-origin: bottom; }
+
 /* align="end": mép phải menu thẳng với mép phải trigger (dùng cho menu tài khoản) */
 /* `hidden` phải thắng `display: grid` ở trên. Không có dòng này, menu "đóng"
    vẫn hiển thị (thuộc tính hidden chỉ là UA style display:none, specificity thấp hơn

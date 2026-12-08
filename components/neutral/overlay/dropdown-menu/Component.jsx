@@ -20,6 +20,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 
 const MenuCtx = createContext(null);
 
@@ -27,9 +28,10 @@ const MenuCtx = createContext(null);
 // để menu thứ nhất lơ lửng (lỗi gặp thật khi test 2 menu cạnh nhau).
 let closeOpenMenu = null;
 
-export function DropdownMenu({ trigger, children, align = "start", label }) {
+export function DropdownMenu({ trigger, children, align = "start", label, portal = false }) {
   const [open, setOpen] = useState(false);
   const [placement, setPlacement] = useState("bottom");
+  const [pos, setPos] = useState(null); // chỉ dùng khi portal: {top, left}
   const anchorRef = useRef(null);
   const menuRef = useRef(null);
   const triggerRef = useRef(null);
@@ -63,6 +65,30 @@ export function DropdownMenu({ trigger, children, align = "start", label }) {
     };
   }, [open]);
 
+  // portal: menu nằm fixed trong body → phải tự tính toạ độ và cập nhật khi cuộn/đổi cỡ.
+  // (không portal thì menu nằm trong anchor, cuộn là trôi → đóng luôn.)
+  const updatePos = useCallback(() => {
+    const t = triggerRef.current;
+    const m = menuRef.current;
+    if (!t || !m) return;
+    const r = t.getBoundingClientRect();
+    const mw = m.offsetWidth;
+    const mh = m.offsetHeight;
+    const gap = 6;
+    const margin = 8;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    let top = r.bottom + gap;
+    if (top + mh > vh - margin && r.top - gap - mh >= margin) top = r.top - gap - mh;
+
+    // align end: mép phải menu thẳng mép phải trigger; sau đó kẹp vào viewport
+    let left = align === "end" ? r.right - mw : r.left;
+    left = Math.min(Math.max(margin, left), Math.max(margin, vw - mw - margin));
+
+    setPos({ top: Math.round(top), left: Math.round(left) });
+  }, [align]);
+
   // mở: focus item đầu; đo xem có đủ chỗ phía dưới không
   useLayoutEffect(() => {
     if (!open) return;
@@ -73,8 +99,9 @@ export function DropdownMenu({ trigger, children, align = "start", label }) {
     const rect = triggerEl.getBoundingClientRect();
     const needed = menu.offsetHeight + 12;
     setPlacement(window.innerHeight - rect.bottom < needed && rect.top > needed ? "top" : "bottom");
+    if (portal) updatePos();
     focusItem(0);
-  }, [open]);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // bấm ngoài / cuộn trang / đổi kích thước thì đóng
   useEffect(() => {
@@ -84,9 +111,16 @@ export function DropdownMenu({ trigger, children, align = "start", label }) {
     };
     const onScroll = (e) => {
       if (menuRef.current?.contains(e.target)) return; // cuộn bên trong menu thì giữ
-      close(false);
+      if (portal) {
+        // portal: menu fixed → phải tính lại toạ độ, nếu không sẽ lơ lửng sai chỗ
+        updatePos();
+        return;
+      }
+      // absolute: menu nằm TRONG .ui-menu-anchor nên cuộn gì cũng dính trigger.
+      // Không đóng ở đây — bản trước đóng và đã tự gây bug: focus() vào item làm
+      // container overflow:hidden tự cuộn → scroll → menu đóng ngay khi vừa mở.
     };
-    const onResize = () => close(false);
+    const onResize = () => (portal ? updatePos() : undefined);
     document.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", onResize);
@@ -144,26 +178,34 @@ export function DropdownMenu({ trigger, children, align = "start", label }) {
     },
   };
 
+  // menu node: dùng chung cho cả 2 chế độ
+  const menuNode = open && (
+    <div
+      ref={menuRef}
+      id={menuId}
+      role="menu"
+      aria-labelledby={triggerId}
+      aria-label={label}
+      tabIndex={-1}
+      className="ui-menu"
+      data-slot="dropdown-menu-content"
+      data-align={align}
+      data-placement={placement}
+      data-portal={portal ? "true" : undefined}
+      // portal: fixed + toạ độ tính từ trigger. Không portal: CSS absolute như cũ.
+      style={portal && pos ? { top: pos.top, left: pos.left } : undefined}
+      onKeyDown={onMenuKeyDown}
+    >
+      <MenuCtx.Provider value={{ close }}>{children}</MenuCtx.Provider>
+    </div>
+  );
+
   return (
     <span className="ui-menu-anchor" ref={anchorRef} data-slot="dropdown-menu">
       {typeof trigger === "function" ? trigger(triggerProps, open) : trigger}
-      {open && (
-        <div
-          ref={menuRef}
-          id={menuId}
-          role="menu"
-          aria-labelledby={triggerId}
-          aria-label={label}
-          tabIndex={-1}
-          className="ui-menu"
-          data-slot="dropdown-menu-content"
-          data-align={align}
-          data-placement={placement}
-          onKeyDown={onMenuKeyDown}
-        >
-          <MenuCtx.Provider value={{ close }}>{children}</MenuCtx.Provider>
-        </div>
-      )}
+      {/* portal: thoát khỏi tổ tiên có overflow:hidden/transform. Không portal mặc định
+          để code dễ đọc và để anchor giữ menu khi cuộn. */}
+      {open && portal ? createPortal(menuNode, document.body) : menuNode}
     </span>
   );
 }
