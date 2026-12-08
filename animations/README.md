@@ -10,6 +10,7 @@ Phiếu mẫu: [`_TEMPLATE.md`](_TEMPLATE.md). Mỗi mục nên có `demo.html` 
 |---|---|---|---|---|
 | [fade-up-reveal](fade-up-reveal/) | scroll reveal, fade-in-up | Nội dung xuất hiện khi cuộn tới | 600ms (section) | [demo](fade-up-reveal/demo.html) |
 | [count-up](count-up/) | number ticker, odometer | Số liệu chạy từ 0 tới giá trị khi vào màn hình | 1.4s | [demo](count-up/demo.html) |
+| [wrap-around-drag-wall](wrap-around-drag-wall/) | infinite drag grid, draggable archive wall | Wall ảnh kéo được, không có điểm dừng, có quán tính | spring 90/18 | [demo](wrap-around-drag-wall/demo.html) |
 
 ## Từ điển nhanh (chưa có phiếu)
 

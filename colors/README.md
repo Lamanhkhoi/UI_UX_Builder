@@ -9,6 +9,7 @@ Phiếu mẫu: [`_TEMPLATE.md`](_TEMPLATE.md).
 | Tổ hợp | Mood | Nền | Ngành | Dùng ở |
 |---|---|---|---|---|
 | [navy-lime-white](navy-lime-white/) | trust, technical | light + dark section | b2b, corporate | projects/phtso, portfolio Prisca |
+| [vhs-cream-ink](vhs-cream-ink/) | bold, editorial | dark + light section | portfolio, fashion | chưa dùng (từ MotionSites Street Drop) |
 
 ## Nguồn tham khảo phối màu
 

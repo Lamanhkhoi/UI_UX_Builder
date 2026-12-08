@@ -14,5 +14,10 @@ design/ui-ux-learning-intake
 design/ui-motion-craft
 design/cinematic-scroll-motion
 
+# KHÔNG export: design/motionsites-web-builder
+# Instruction/code của nó là MIT nhưng thư mục examples/ + media/ là © MotionSites
+# ("may use in sites you build", không được phát hành lại thành bộ). Repo đang public
+# → chỉ giữ bản đầy đủ trong Hermes profile. Xem learn/done/2026-12-08-motionsites-street-drop.md
+
 # Chờ repo private (có tên thành viên nhóm + chi tiết nội bộ dự án):
 # software-development/greenbowl-feature-work

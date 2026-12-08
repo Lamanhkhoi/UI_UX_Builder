@@ -1,0 +1,26 @@
+/* vhs-cream-ink — xem README.md cùng thư mục để biết vai trò + contrast. */
+:root {
+  /* Màu gốc */
+  --color-ground: #0B0D10;   /* nền hero tối */
+  --color-cream:  #F7F3E6;   /* chữ trên tối + nền sáng */
+  --color-ink:    #141515;   /* chữ trên sáng */
+  --color-soft:   #343533;   /* chữ phụ trên sáng */
+  --color-mist:   #8E8E8E;   /* nhãn trên nền tối */
+  --color-off:    #FDFDFC;   /* tag/panel trắng ngà */
+
+  /* Vai trò (dùng biến này trong component, không dùng hex thô) */
+  --bg: var(--color-cream);
+  --bg-dark: var(--color-ground);
+  --text: var(--color-ink);
+  --text-muted: var(--color-soft);
+  --text-inverse: var(--color-cream);
+  --text-inverse-muted: rgb(247 243 230 / 0.62);
+  --border: rgb(20 21 21 / 0.16);
+  --border-inverse: rgb(247 243 230 / 0.18);
+  --focus-ring: currentColor;
+
+  /* Đơn vị artboard: mọi kích thước desktop viết theo u, kèm px tối thiểu */
+  --u: calc(100vw / 1440);
+  --rule: max(1px, calc(1.5 * var(--u)));
+  --screen-h: max(560px, 100svh);
+}

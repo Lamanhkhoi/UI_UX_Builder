@@ -9,3 +9,4 @@ Phiếu mẫu: [`_TEMPLATE.md`](_TEMPLATE.md). Ảnh tham khảo thô chưa phâ
 | Style | Một câu | Tag | Dùng ở |
 |---|---|---|---|
 | [corporate-b2b-navy](corporate-b2b-navy/) | Doanh nghiệp B2B đáng tin: nền trắng thoáng, navy chủ đạo, lime chỉ ở chỗ cần bấm | b2b · trust · light | projects/phtso |
+| [cinematic-video-hero](cinematic-video-hero/) | Hero phim toàn màn hình, chữ cream trên nền tối, media là thiết kế còn UI chỉ là chú thích | portfolio · editorial · dark | chưa dùng |
