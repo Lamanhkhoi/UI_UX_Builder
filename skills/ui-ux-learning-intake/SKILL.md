@@ -54,6 +54,16 @@ Each note is a **folder**, not a lone `.md`: `README.md` (from `learn/_TEMPLATE.
 - Verify by running it: browser check (tab brought to front for rAF), `bash tools/screenshot.sh demo.html preview.png 1280 800`, and 375px width if layout. Commit `preview.png` only if < 300 KB.
 - Reusable result -> promote a copy to `animations/` / `components/` with its card; the note links to it.
 
+### 3c. Component standard (learning batches)
+
+- Learning is NOT applied to client projects (PHTSO) or Green Bowl unless Khoi says so explicitly. README line `Dùng ở: chưa dùng (bài học)`.
+- Folder `components/<style>/<type>/<name>/`: `demo.html` + `Component.jsx` + ONE shared `styles.css` + `README.md` + `preview.png` (< 300 KB). No client tie -> style `neutral`, colours only via role variables from `colors/neutral-ink/tokens.css` (light + `[data-theme=dark]`).
+- Drop heavy decoration (GSAP, canvas, three.js, mascots) unless it carries a principle worth learning.
+- Many components from one source -> batches of ~4; after each batch hand Khoi the demos and wait before the next.
+- Verify: all states (default/hover/focus/active/disabled, + loading/empty/error with data), keyboard, reduced motion, 375/768/1280 no horizontal overflow; breakpoints set from a measured width (navbar 598px -> 640px), never guessed; `Component.jsx` through `tools/react-check` (React 19 StrictMode, `window.__errs` must be `[]`, hover via CDP `Input.dispatchMouseEvent`); type `<img src=x onerror=...>` into inputs -> must not execute. Forms in Vietnamese -> load `ui-forms`.
+- Sample data uses `@example.com` emails; the export privacy scan flags real-looking addresses.
+- Large local corpora without licence -> junction into `learn/sources/<name>` (gitignored), read only, rewrite.
+
 **Code that comes with the source** (GitHub repo, CodePen, gist, course starter):
 
 - Clone for reading into `learn/sources/<name>/` with `git clone --depth 1` (folder is gitignored: local reference only, no bloat, no licence risk).
@@ -77,7 +87,7 @@ Each note is a **folder**, not a lone `.md`: `README.md` (from `learn/_TEMPLATE.
 | Palette / font / animation / style / component | Repo `colors/` `fonts/` `animations/` `styles/` `components/` with `_TEMPLATE.md` card + index row |
 | Short fact, definition, preference, "Khoi learned X from Y" | Hindsight `hindsight_retain` |
 
-Topic skills (one per topic, grow over time): motion -> `ui-motion-craft` (micro-interactions) / `cinematic-scroll-motion` (scroll-driven); typography, layout-spacing, color-systems, accessibility, ux-patterns -> create as `ui-<topic>` on first real content. Skill text = imperative rule + why; cite source in a `## Sources` list at the end; no session narration.
+Topic skills (one per topic, grow over time): motion -> `ui-motion-craft` (micro-interactions) / `cinematic-scroll-motion` (scroll-driven); forms -> `ui-forms`; colour/layout/visual rules -> `ui-visual-design`; pickers/scores -> `ui-selection-and-scores`; de-slopping -> `ui-anti-slop`; component corpora -> `design-reference-corpus`; typography, accessibility, ux-patterns -> create as `ui-<topic>` on first real content. Skill text = imperative rule + why; cite source in a `## Sources` list at the end; no session narration.
 
 ### 6. Hindsight
 
