@@ -3,10 +3,18 @@
 Nơi đưa tài liệu cho AI học, rồi biến thành skill.
 
 ```
-inbox/   Khôi bỏ tài liệu vào đây: docx, pdf, link video, ảnh chụp slide
-notes/   AI tóm tắt: ý chính, ví dụ, điều áp dụng được, câu hỏi còn mở
-done/    Tài liệu đã thành skill / component / style (ghi rõ thành cái gì)
+inbox/    Khôi bỏ tài liệu vào đây: docx, pdf, link video, ảnh chụp slide
+notes/    mỗi nguồn 1 thư mục: README.md (ghi chú) + demo.html chạy được (+ Component.jsx)
+done/     Tài liệu đã thành skill / component / style (ghi rõ thành cái gì)
+sources/  (gitignored) repo code của nguồn, clone về chỉ để đọc
 ```
+
+## Code đi kèm mỗi bài học
+
+- Ý nào viết được thành code (motion, layout, component, cách dùng màu) thì note **phải có `demo.html` chạy được**: mở bằng double-click, không cần build, có comment tiếng Việt giải thích các con số.
+- Nguồn có sẵn code (GitHub, CodePen): clone vào `sources/` để đọc. Chỉ copy vào note nếu license cho phép (MIT, Apache, BSD, ISC) và phải ghi nguồn. Không có license thì chỉ đọc, tự viết lại.
+- Nguồn không có code (video, reel, bài viết): AI tự dựng lại từ những gì thấy trong nguồn, ghi rõ "tự dựng lại, không phải code gốc".
+- Demo dùng lại được thì copy sang `animations/` hoặc `components/`.
 
 ## Quy trình
 

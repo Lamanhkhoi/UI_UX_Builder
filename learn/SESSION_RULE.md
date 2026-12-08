@@ -17,7 +17,16 @@ Khi mình gửi tài liệu (file, link, video, reel, ảnh slide) và nói "h�
    ffmpeg cắt frame + vision để đọc chữ trên màn hình. Mỗi ý phải ghi vị trí
    (trang / mm:ss). Phần nào không đọc được thì nói rõ.
 2. Ghi note vào repo C:\UI_UX_Builder\UI_UX_Builder:
-   learn/inbox/<YYYY-MM-DD-chu-de>.md (nguồn) → learn/notes/ (theo learn/_TEMPLATE.md).
+   learn/inbox/<YYYY-MM-DD-chu-de>.md (nguồn) → learn/notes/<cùng-tên>/ gồm
+   README.md (theo learn/_TEMPLATE.md) + CODE CHẠY ĐƯỢC.
+2b. CODE: ý nào viết được thành code thì phải có demo.html (1 file, double-click
+   là chạy, không build, comment tiếng Việt giải thích các con số, có
+   reduced-motion). Cần cho React thì thêm Component.jsx.
+   - Nguồn có repo/CodePen: `git clone --depth 1` vào learn/sources/ (gitignored)
+     để đọc. Chỉ copy code nếu license MIT/Apache/BSD/ISC, ghi nguồn + commit hash.
+     Không có license → chỉ đọc, tự viết lại.
+   - Nguồn là video/bài viết: tự dựng lại, ghi "tự dựng lại từ <nguồn> mm:ss".
+   - Demo dùng lại được → copy sang animations/ hoặc components/.
 3. KIỂM CHỨNG trước khi biến thành quy tắc: màu → tools/contrast.py; font → thử
    "Nguyễn Ỷ Ặ ữ ỹ"; motion/component → làm demo.html và chạy thật, có reduced-motion.
    Không kiểm được thì ghi "chưa kiểm chứng", không viết thành rule cứng.

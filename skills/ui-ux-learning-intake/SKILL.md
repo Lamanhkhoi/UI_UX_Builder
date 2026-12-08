@@ -42,9 +42,26 @@ Also load `ui-ux-builder-toolbox` (repo layout, privacy, export rules).
 
 Record location for every idea: page, heading, or timestamp `mm:ss`. If part of the source could not be read, say which part.
 
-### 3. Write the note `learn/notes/<name>.md`
+### 3. Write the note `learn/notes/<name>/`
 
-Use the template in `learn/_TEMPLATE.md`: key ideas (<=7), concrete examples with numbers, where it applies (project/folder), open questions, verdict per idea (skill / artifact / hindsight / drop). Write in Vietnamese, keep technical terms in English.
+Each note is a **folder**, not a lone `.md`: `README.md` (from `learn/_TEMPLATE.md`) + runnable code for every idea that can be expressed in code. Key ideas (<=7), concrete examples with numbers, where it applies, open questions, verdict per idea. Vietnamese prose, technical terms in English.
+
+### 3b. Code: every code-able idea ships a runnable demo
+
+- `demo.html`: single file, opens by double-click, no build step, no CDN required unless the idea needs a library (then pin the version). Uses role variables from `colors/<palette>/tokens.css` when styling. Has a `prefers-reduced-motion` branch for anything that moves. Comments in Vietnamese next to the key numbers (duration, easing, spacing) explaining *why*.
+- Add `Component.jsx` (React + Tailwind/motion) only when the idea is a component Khoi will reuse in a React project.
+- One demo can show several related ideas side by side (e.g. 10 motion tips = 10 panels in one page) - easier to compare than 10 files.
+- Verify by running it: browser check (tab brought to front for rAF), `bash tools/screenshot.sh demo.html preview.png 1280 800`, and 375px width if layout. Commit `preview.png` only if < 300 KB.
+- Reusable result -> promote a copy to `animations/` / `components/` with its card; the note links to it.
+
+**Code that comes with the source** (GitHub repo, CodePen, gist, course starter):
+
+- Clone for reading into `learn/sources/<name>/` with `git clone --depth 1` (folder is gitignored: local reference only, no bloat, no licence risk).
+- Read the LICENSE before copying anything into tracked folders:
+  - MIT / Apache-2.0 / BSD / ISC -> may copy, keep a header comment with source URL + licence + author.
+  - No licence or unclear -> all rights reserved: read only, rewrite in our own code, cite the source.
+- Source without code (video, article, reel) -> rebuild it ourselves from what is shown; header comment `Tự dựng lại từ <nguồn> mm:ss — không phải code gốc`.
+- Record the source commit hash in the note so the reference stays reproducible.
 
 ### 4. Verify before it becomes a rule
 
@@ -84,3 +101,6 @@ Topic skills (one per topic, grow over time): motion -> `ui-motion-craft` (micro
 - Copying a stat or rule from a creator as fact. Verify or tag `chưa kiểm chứng`.
 - Committing source files with copyright while repo is public.
 - Forgetting the export step: repo `skills/` then lags behind Hermes.
+- Notes that are only prose. If an idea can be coded (motion, layout, component, colour use), the note is unfinished until its `demo.html` runs.
+- Copying code from a repo with no LICENSE. No licence = not allowed to reuse; rewrite and cite.
+- Committing a cloned source repo. `learn/sources/` is gitignored on purpose; link + commit hash go in the note.

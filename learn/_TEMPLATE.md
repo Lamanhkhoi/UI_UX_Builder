@@ -21,6 +21,15 @@ Ngày học: <YYYY-MM-DD> · Bản quyền: <của Khôi | license mở | có b�
 |---|---|---|
 | | contrast.py / demo.html / thử font | đúng · sai · chưa kiểm chứng |
 
+## Code
+
+| File | Ý số | Mô tả | Nguồn code |
+|---|---|---|---|
+| [demo.html](demo.html) | 1, 2 | | tự dựng lại từ mm:ss · hoặc copy từ <repo> (license MIT, commit <hash>) |
+| Component.jsx (nếu cần) | | | |
+
+Ảnh chụp: `preview.png` (1280px, < 300 KB)
+
 ## Câu hỏi còn mở
 
 ## Quyết định cho từng ý

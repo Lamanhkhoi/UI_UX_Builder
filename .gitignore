@@ -4,6 +4,8 @@
 # Khi repo chuyển sang private: xoá dòng dưới rồi commit thư mục private/.
 projects/*/private/
 builder/*/private/
+# Repo code của nguồn học, clone về chỉ để đọc. Link + commit hash ghi trong note.
+learn/sources/
 
 # ── File nặng / file xuất ─────────────────────────────────────────
 # Video bài học: chỉ lưu link + transcript + ghi chú, không lưu file.
