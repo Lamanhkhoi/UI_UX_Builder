@@ -10,6 +10,7 @@
 | [frontend-prototype-sync](frontend-prototype-sync/SKILL.md) | Use when syncing a UI prototype with the real app repo. | 1.0.0 |
 | [gsap-lenis-single-file-site](gsap-lenis-single-file-site/SKILL.md) | Use when building single-file GSAP/three.js scroll sites. | 2.1.0 |
 | [setup-downloaded-react-template](setup-downloaded-react-template/SKILL.md) | Use when running a downloaded React/Vite template locally. | - |
+| [ui-anti-slop](ui-anti-slop/SKILL.md) | Use to strip AI-looking UI down to designed UI. | 1.0.0 |
 | [ui-design-review](ui-design-review/SKILL.md) | Use when critiquing UI mockups or an app's UI/UX. | 1.0.0 |
 | [ui-motion-craft](ui-motion-craft/SKILL.md) | Use when adding motion or transitions to a UI. | 1.0.0 |
 | [ui-selection-and-scores](ui-selection-and-scores/SKILL.md) | Use when building pickers, filters or score panels. | 1.0.0 |

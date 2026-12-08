@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>anti-slop — before / after một dashboard</title>
+<!--
+  Tự dựng lại từ skill `unslop` của Damir Sokolovsky (@heydamir), CC BY 4.0
+  https://github.com/heydamir/unslop (commit 8091f22) — không phải code gốc.
+  Bản này gộp 9 pass vào 1 file để thấy thay đổi trong cùng một khung.
+
+  Cách dùng: bấm "Trước" / "Sau" ở trên. Cấu trúc HTML không đổi, chỉ class
+  đổi (is-slop ↔ is-clean) → đúng tinh thần unslop: "nothing is swapped,
+  everything morphs".
+
+  Lưu ý kỹ thuật: demo này CỐ TÌNH transition cả padding/gap để thấy khoảng
+  thở mở ra. Production thì không animate layout — chỉ color, background,
+  border, opacity, transform.
+-->
+<style>
+  /* ── bộ "before": cố tình sai, mô phỏng output vibecode ───────────── */
+  .is-slop {
+    --bg: linear-gradient(160deg, #5b34b8 0%, #2e1872 55%, #170d3d 100%);
+    --panel: #140e33;
+    --card: linear-gradient(115deg, #2b1f6e 0%, #1f2269 48%, #122666 100%);
+    --card-border: 1px solid rgba(167, 139, 250, .5);
+    --card-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 14px 34px rgba(124,58,237,.42);
+    --text: #ffffff;
+    --text-2: #c4b5fd;
+    --muted: #968ee0;
+    --hairline: #2f2672;
+    --radius-panel: 14px;
+    --radius-row: 9999px;
+    --radius-card: 14px;
+    --pad-panel: 10px 22px 10px 10px;   /* lệch trái/phải, không trên thang 4px */
+    --gap-row: 9.5px;
+    --nav-h: 46px;
+    --accent: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%);
+    --accent-glow: 0 0 18px rgba(139, 92, 246, .7);
+    --transition: all .3s ease;
+    --h1: 800 30px/1.2 Inter, system-ui, sans-serif;
+    --label: 11px/1.2 Inter, system-ui, sans-serif;
+    --label-track: .14em;
+    --label-case: uppercase;
+  }
+
+  /* ── bộ "after": graphite ramp + ember accent ─────────────────────
+     contrast đã đo bằng tools/contrast.py:
+     #ededed / #141415 = 15.73 AAA · #a1a1a6 / #141415 = 7.16 AAA
+     #85858b / #19191b = 4.79 AA  · #F0A868 / #141415 = 9.21 AAA
+     #141415 / #F0A868 = 9.21 → chữ đậm trên nút accent              */
+  .is-clean {
+    --bg: #141415;
+    --panel: #0f0f10;
+    --card: #19191b;
+    --card-border: 1px solid rgba(237, 237, 237, .08);
+    --card-shadow: none;
+    --text: #ededed;
+    --text-2: #a1a1a6;
+    --muted: #85858b;
+    --hairline: rgba(237, 237, 237, .08);
+    --radius-panel: 16px;
+    --radius-row: 8px;
+    --radius-card: 12px;
+    --pad-panel: 24px;                 /* trên thang 4px */
+    --gap-row: 2px;
+    --nav-h: 36px;
+    --accent: #f0a868;
+    --accent-glow: none;
+    --transition: background-color .15s cubic-bezier(.22,1,.36,1), color .15s cubic-bezier(.22,1,.36,1), border-color .15s cubic-bezier(.22,1,.36,1), padding .4s cubic-bezier(.22,1,.36,1), gap .4s cubic-bezier(.22,1,.36,1), border-radius .4s cubic-bezier(.22,1,.36,1), box-shadow .4s cubic-bezier(.22,1,.36,1);
+    --h1: 500 26px/1.15 Geist, Inter, system-ui, sans-serif;
+    --label: 12px/1.3 Geist, Inter, system-ui, sans-serif;
+    --label-track: .01em;
+    --label-case: none;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #0b0b0c; color: #ededed;
+    font-family: Geist, Inter, system-ui, "Segoe UI", Arial, sans-serif;
+    padding: 24px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+
+  /* ── thanh điều khiển ─────────────────────────────────────────── */
+  .bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .bar h1 { font-size: 15px; font-weight: 500; margin: 0; letter-spacing: 0; }
+  .bar p { margin: 0; font-size: 13px; color: #85858b; flex: 1 1 320px; }
+  .seg { display: inline-flex; border: 1px solid rgba(237,237,237,.14); border-radius: 8px; padding: 2px; gap: 2px; }
+  .seg button {
+    font: inherit; font-size: 13px; padding: 6px 14px; border: 0; border-radius: 6px;
+    background: transparent; color: #a1a1a6; cursor: pointer;
+    transition: background-color .15s, color .15s;
+  }
+  .seg button[aria-pressed="true"] { background: #232325; color: #ededed; }
+  .seg button:focus-visible { outline: 2px solid #f0a868; outline-offset: 2px; }
+
+  /* ── khung màn hình ───────────────────────────────────────────── */
+  .screen {
+    display: grid; grid-template-columns: 264px 1fr;
+    height: 560px; overflow: hidden;
+    border-radius: var(--radius-panel);
+    background: var(--bg);
+    color: var(--text);
+    transition: background-color .4s cubic-bezier(.22,1,.36,1), border-radius .4s cubic-bezier(.22,1,.36,1);
+  }
+  .is-slop.screen { box-shadow: 0 40px 110px rgba(76,29,149,.6), 0 0 0 1px rgba(167,139,250,.4); }
+  .is-clean.screen { border: 1px solid rgba(237,237,237,.08); box-shadow: none; }
+
+  /* ── sidebar ──────────────────────────────────────────────────── */
+  .side {
+    background: var(--panel); border-right: 1px solid var(--hairline);
+    padding: var(--pad-panel); display: flex; flex-direction: column;
+    transition: var(--transition);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; height: 36px; }
+  .mark {
+    width: 32px; height: 32px; display: grid; place-items: center; flex: none;
+    border-radius: 12px;
+    background: var(--accent);
+    box-shadow: var(--accent-glow);
+    transition: var(--transition);
+  }
+  .is-clean .mark { width: 24px; height: 24px; border-radius: 6px; background: #f0a868; }
+  .mark svg { width: 16px; height: 16px; }
+  .is-slop .mark svg { display: none; }          /* before: emoji thay icon */
+  .is-slop .mark::after { content: "✨"; font-size: 15px; }
+  .is-clean .mark::after { content: none; }
+
+  .wordmark {
+    font-size: 17px; font-weight: 600; letter-spacing: 0;
+    background: var(--accent); -webkit-background-clip: text; background-clip: text;
+    color: transparent; transition: var(--transition);
+  }
+  .is-clean .wordmark { background: none; color: var(--text); font-size: 16px; font-weight: 500; }
+  .is-slop .wordmark { background-image: linear-gradient(135deg, #c4b5fd, #60a5fa); }
+
+  .badge {
+    margin-left: 6px; font-size: 10.5px; font-weight: 700; padding: 2px 8px;
+    border-radius: 9999px; color: #fff; background: var(--accent);
+    box-shadow: var(--accent-glow); letter-spacing: .02em;
+    transition: var(--transition);
+  }
+  .is-slop .badge::after { content: ""; }
+  .is-clean .badge {
+    background: none; box-shadow: none; color: var(--muted);
+    font-size: 11px; font-weight: 500; padding: 0; border-radius: 0;
+  }
+
+  .search {
+    margin-top: 20px; display: flex; align-items: center; gap: 8px;
+    height: 40px; padding: 0 8px 0 12px;
+    border: 1px solid rgba(237,237,237,.14); border-radius: var(--radius-row);
+    background: transparent; transition: var(--transition);
+  }
+  .is-slop .search {
+    height: 46px; margin-top: 26px; border-color: #5b4bc4; background: #1f1850;
+    box-shadow: 0 0 18px rgba(139,92,246,.4); padding: 0 7px 0 11px;
+  }
+  .search > .ico { flex: none; color: var(--muted); width: 16px; height: 16px; }
+  .is-slop .search > .ico { display: none; }
+  .is-slop .search::before { content: "🔍"; font-size: 12px; }
+  .search span { font-size: 14px; color: var(--muted); }
+  .is-slop .search span { font-weight: 600; color: #968ee0; }
+  .kbd {
+    margin-left: auto; font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: 11px; color: var(--muted); padding: 2px 6px;
+    border: 1px solid rgba(237,237,237,.14); border-radius: 4px;
+    transition: var(--transition);
+  }
+  .is-slop .kbd {
+    border: 0; color: #fff; font-weight: 700; font-size: 10.5px;
+    background: var(--accent); border-radius: 9999px; box-shadow: var(--accent-glow);
+  }
+
+  .divider { height: 1px; background: var(--hairline); margin: 16px 0; transition: var(--transition); }
+  .is-slop .divider { margin: 12px 0; }
+
+  .eyebrow {
+    margin: 0 0 8px; font: var(--label); color: var(--muted);
+    text-transform: var(--label-case); letter-spacing: var(--label-track);
+    transition: var(--transition);
+  }
+  .is-slop .eyebrow { font-weight: 700; }
+  .is-clean .eyebrow { font-weight: 400; }
+
+  nav { display: flex; flex-direction: column; gap: var(--gap-row); }
+  .row {
+    display: flex; align-items: center; gap: 8px; height: var(--nav-h);
+    padding: 0 10px; border-radius: var(--radius-row); color: var(--text-2);
+    font-size: 14px; text-decoration: none;
+    transition: var(--transition);
+  }
+  .is-slop .row { gap: 6px; padding: 0 13px 0 7px; font-size: 14.5px; font-weight: 600; }
+  .row > .ico { width: 16px; height: 16px; flex: none; color: var(--muted); }
+  .is-slop .row > .ico { display: none; }
+  .is-slop .row::before { font-size: 12px; }
+  .is-slop .row[data-icon="home"]::before { content: "🏠"; }
+  .is-slop .row[data-icon="chart"]::before { content: "📊"; }
+  .is-slop .row[data-icon="grid"]::before { content: "🧩"; }
+  .is-slop .row[data-icon="gear"]::before { content: "⚙️"; }
+
+  .row:hover { background: rgba(237,237,237,.06); color: var(--text); }
+  .is-slop .row:hover { background: rgba(167,139,250,.18); transform: scale(1.02); }
+
+  .row.is-active {
+    background: #232325; color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .is-slop .row.is-active {
+    background: var(--accent); color: #fff;
+    box-shadow: 0 8px 24px rgba(124,58,237,.55);
+  }
+
+  .plan {
+    margin-top: auto; padding: 16px; border: var(--card-border);
+    border-radius: var(--radius-card); background: var(--card);
+    box-shadow: var(--card-shadow); transition: var(--transition);
+  }
+  .plan h3 { margin: 0 0 4px; font-size: 14px; font-weight: 500; }
+  .plan p { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 36px; padding: 0 16px; border: 0; border-radius: 8px; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 500;
+    background: #ededed; color: #141415;       /* primary trên dark = off-white của ramp */
+    transition: background-color .15s, transform .12s;
+  }
+  .btn:active { transform: scale(.98); }        /* press 0.98, không bouncy */
+  .btn:focus-visible { outline: 2px solid #f0a868; outline-offset: 2px; }
+  .is-slop .btn {
+    height: 38px; padding: 0 20px; border-radius: 9999px;
+    background: var(--accent); color: #fff; font-weight: 700;
+    box-shadow: var(--accent-glow);
+  }
+
+  /* ── main ─────────────────────────────────────────────────────── */
+  main { padding: 24px; overflow: hidden; transition: var(--transition); }
+  .is-slop main { padding: 22px 26px 22px 24px; }
+  main h2 { font: var(--h1); margin: 0 0 20px; transition: var(--transition); }
+  .is-slop main h2 { margin: 0 0 26px; }
+  .is-slop main h2 em { font-style: normal; background: linear-gradient(135deg,#f0abfc,#818cf8);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+  .is-slop .stats { gap: 18px; margin-bottom: 18px; }
+  .stat {
+    padding: 16px; background: var(--card); border: var(--card-border);
+    border-radius: var(--radius-card); box-shadow: var(--card-shadow);
+    transition: var(--transition);
+  }
+  .is-slop .stat { padding: 10px 14px 12px; }
+  .stat .label { margin: 0 0 8px; font: var(--label); color: var(--muted);
+    text-transform: var(--label-case); letter-spacing: var(--label-track); transition: var(--transition); }
+  .stat .figure {
+    margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .is-slop .stat .figure { font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+  .stat .change { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+  .stat .change b { color: #4cc38a; font-weight: 500; }   /* positive, đã toned */
+  .is-slop .stat .change { color: #c4b5fd; }
+  .is-slop .stat .change b { color: #f0abfc; font-weight: 800; }
+
+  /* before: sparkline trang trí trong mỗi stat (không nói gì) */
+  .stat .spark { display: none; }
+  .is-slop .stat .spark { display: block; margin-top: 8px; }
+
+  .chart-card {
+    padding: 20px; background: var(--card); border: var(--card-border);
+    border-radius: var(--radius-card); box-shadow: var(--card-shadow);
+    transition: var(--transition);
+  }
+  .chart-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+  .chart-head h3 { margin: 0; font-size: 14px; font-weight: 500; }
+  .chart-head .legend { margin-left: auto; display: flex; gap: 12px; font-size: 12px; color: var(--muted); }
+  .chart-head .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+  .is-slop .chart-head h3 { font-size: 15px; font-weight: 800; }
+
+  svg.chart { display: block; width: 100%; height: 190px; overflow: visible; }
+  .grid-line { stroke: rgba(237,237,237,.07); }
+  .is-slop .grid-line { stroke: rgba(196,181,253,.18); }
+  .axis { font: 11px ui-monospace, "SF Mono", Consolas, monospace; fill: var(--muted); }
+  .is-slop .axis { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; fill: #968ee0; }
+  .series-a { stroke: #f0a868; }        /* 1 accent: đúng 1 series mang màu */
+  .is-slop .series-a { stroke: #f0abfc; filter: drop-shadow(0 0 6px rgba(240,171,252,.9)); }
+  .series-b { stroke: #a1a1a6; }        /* series phụ: neutral step */
+  .is-slop .series-b { stroke: #60a5fa; filter: drop-shadow(0 0 6px rgba(96,165,250,.9)); }
+  .area-a { fill: #f0a868; opacity: .10; }
+  .is-slop .area-a { fill: #a855f7; opacity: .38; }
+
+  /* ── bảng audit ───────────────────────────────────────────────── */
+  .audit { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 13px; }
+  .audit caption { text-align: left; font-size: 13px; color: #85858b; padding-bottom: 8px; }
+  .audit th, .audit td { text-align: left; padding: 8px 12px; border-bottom: 1px solid rgba(237,237,237,.08); vertical-align: top; }
+  .audit th { font-weight: 500; color: #a1a1a6; font-size: 12px; }
+  .audit td:first-child { color: #ededed; }
+  .audit td:last-child { color: #a1a1a6; }
+  .audit code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 12px; color: #f0a868; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+  @media (max-width: 860px) {
+    .screen { grid-template-columns: 1fr; height: auto; }
+    .side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; border-right: 0; border-bottom: 1px solid var(--hairline); }
+    .side nav { flex-direction: row; flex-wrap: wrap; width: 100%; }
+    .divider, .eyebrow, .plan { display: none; }
+    .stats { grid-template-columns: 1fr; }
+    .chart-head .legend { display: none; }
+    /* bảng audit: bỏ cột "Pass" để còn 2 cột đủ rộng trên 375px */
+    .audit th:nth-child(2), .audit td:nth-child(2) { display: none; }
+    .audit { font-size: 12px; }
+    .audit th, .audit td { padding: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <h1>anti-slop · cùng một dashboard, hai lớp CSS</h1>
+    <p>Bấm để đổi lớp. HTML không đổi — chỉ biến CSS đổi, nên bạn thấy khoảng thở mở ra và màu tím rút đi.</p>
+    <div class="seg" role="group" aria-label="Chọn phiên bản">
+      <button id="btn-before" aria-pressed="true">Trước</button>
+      <button id="btn-after" aria-pressed="false">Sau</button>
+    </div>
+  </div>
+
+  <div class="screen is-slop" id="screen">
+    <!-- ── sidebar ── -->
+    <aside class="side">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#141415" stroke-width="2" stroke-linecap="round">
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>
+            <circle cx="12" cy="12" r="3.2"/>
+          </svg>
+        </span>
+        <span class="wordmark">Beacon</span>
+        <span class="badge">Pro</span>
+      </div>
+
+      <div class="search">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/>
+        </svg>
+        <span>Search</span>
+        <span class="kbd">⌘K</span>
+      </div>
+
+      <div class="divider" role="presentation"></div>
+      <p class="eyebrow">Navigation</p>
+
+      <nav>
+        <a class="row is-active" href="#" data-icon="home">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/>
+          </svg>Overview
+        </a>
+        <a class="row" href="#" data-icon="chart">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>
+          </svg>Incidents
+        </a>
+        <a class="row" href="#" data-icon="grid">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/>
+            <rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>
+          </svg>Services
+        </a>
+        <a class="row" href="#" data-icon="gear">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/>
+          </svg>Settings
+        </a>
+      </nav>
+
+      <div class="plan">
+        <h3>Pro plan</h3>
+        <p>7 days left in trial</p>
+        <button class="btn">Upgrade</button>
+      </div>
+    </aside>
+
+    <!-- ── main ── -->
+    <main>
+      <h2 id="page-title">Welcome back, Damir <em>👋</em></h2>
+
+      <div class="stats">
+        <div class="stat">
+          <p class="label">Paid this month</p>
+          <p class="figure" data-fmt>48,210</p>
+          <p class="change" data-change="+12%|vs last month"><b>+12%</b>!!</p>
+          <svg class="spark" viewBox="0 0 120 28" width="100%" height="24" aria-hidden="true">
+            <polyline points="0,22 15,18 30,20 45,12 60,14 75,8 90,10 105,4 120,6" fill="none" stroke="#f0abfc" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="stat">
+          <p class="label">Open incidents</p>
+          <p class="figure" data-fmt>3</p>
+          <p class="change" data-change="3 fewer|vs last month"><b>3 fewer</b>!!</p>
+          <svg class="spark" viewBox="0 0 120 28" width="100%" height="24" aria-hidden="true">
+            <polyline points="0,6 15,9 30,7 45,14 60,11 75,17 90,15 105,21 120,19" fill="none" stroke="#60a5fa" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="stat">
+          <p class="label">Uptime</p>
+          <p class="figure" data-fmt>99.98</p>
+          <p class="change" data-change="+0.02|vs last month"><b>+0.02</b>!!</p>
+          <svg class="spark" viewBox="0 0 120 28" width="100%" height="24" aria-hidden="true">
+            <polyline points="0,14 15,13 30,15 45,12 60,13 75,11 90,12 105,10 120,11" fill="none" stroke="#a78bfa" stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+
+      <section class="chart-card">
+        <div class="chart-head">
+          <h3>Response time</h3>
+          <span class="legend">
+            <span><i style="background:#f0a868"></i>p95</span>
+            <span><i style="background:#a1a1a6"></i>p50</span>
+          </span>
+        </div>
+        <svg class="chart" viewBox="0 0 600 190" preserveAspectRatio="none" role="img"
+             aria-label="Biểu đồ thời gian phản hồi p95 và p50 theo tuần, giảm từ 320ms xuống 180ms">
+          <!-- lưới mảnh, nhãn mono -->
+          <line class="grid-line" x1="0" y1="20" x2="600" y2="20"/>
+          <line class="grid-line" x1="0" y1="70" x2="600" y2="70"/>
+          <line class="grid-line" x1="0" y1="120" x2="600" y2="120"/>
+          <line class="grid-line" x1="0" y1="170" x2="600" y2="170"/>
+          <text class="axis" x="0" y="186">W1</text>
+          <text class="axis" x="150" y="186">W2</text>
+          <text class="axis" x="300" y="186">W3</text>
+          <text class="axis" x="450" y="186">W4</text>
+          <text class="axis" x="560" y="186">W5</text>
+
+          <!-- 1 accent cho series chính, series phụ là neutral step -->
+          <path class="area-a" d="M0,40 L150,62 L300,96 L450,128 L600,142 L600,170 L0,170 Z"/>
+          <path class="series-a" d="M0,40 L150,62 L300,96 L450,128 L600,142" fill="none" stroke-width="2"/>
+          <path class="series-b" d="M0,96 L150,104 L300,116 L450,124 L600,130" fill="none" stroke-width="1.5"/>
+        </svg>
+      </section>
+    </main>
+  </div>
+
+  <table class="audit">
+    <caption>Audit → fix. Mỗi dòng là một dấu hiệu slop và cách sửa (9 pass, theo thứ tự).</caption>
+    <thead>
+      <tr><th>Dấu hiệu slop</th><th>Pass</th><th>Đã sửa thành</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Gradient tím→xanh trên nền, card, nav active</td><td>Color</td><td>Một ramp graphite; accent ember chỉ ở CTA, series chính, mark</td></tr>
+      <tr><td>Gradient text ở wordmark và một từ trong H1</td><td>Color</td><td>Chữ màu primary `#ededed`, không clip nền</td></tr>
+      <tr><td>Glow: pill Pro, ⌘K, nav active, sparkline có `drop-shadow`</td><td>Color / Details</td><td>Bỏ glow; depth bằng surface step + hairline 8%</td></tr>
+      <tr><td>Emoji làm icon: ✨ 🏠 📊 🧩 ⚙️ 🔍 👋</td><td>Icons</td><td>Line icon 16px, stroke 1.5, màu muted</td></tr>
+      <tr><td>Label `NAVIGATION` uppercase tracking .14em</td><td>Type</td><td>`Navigation` sentence case, tracking .01em</td></tr>
+      <tr><td>H1 weight 800</td><td>Type</td><td>Weight 500, hierarchy bằng size (26px) và màu</td></tr>
+      <tr><td>`Welcome back, Damir 👋`</td><td>Copy</td><td>Tên ngữ cảnh — bản sau dùng kỳ báo cáo (`October 2026`)</td></tr>
+      <tr><td>`+12%!!`, `3 fewer!!` — không có mốc so sánh</td><td>Copy</td><td>`+12% vs last month`, `3 fewer vs last month`</td></tr>
+      <tr><td>Số format lẫn: `48,210` cạnh `99.98`, tracking âm ở cỡ nhỏ</td><td>Type</td><td>Một format, `tabular-nums`, tracking 0 dưới 16px</td></tr>
+      <tr><td>Spacing lệch: `mt-[13px]`, `ml-[7px]`, padding 10/22</td><td>Spacing</td><td>Thang 4px: 16 / 24; row 36 cao, gap 2</td></tr>
+      <tr><td>Sparkline trong 3 stat card (trang trí, không đọc được)</td><td>Details</td><td>Chỉ số + label + change; sparkline bỏ hẳn</td></tr>
+      <tr><td>Chart rainbow + cột glow + nhãn uppercase</td><td>Details</td><td>1 accent cho series chính, series phụ neutral, lưới mảnh, nhãn mono 11px</td></tr>
+      <tr><td>`hover:scale(1.02)` + `transition-all`</td><td>Motion</td><td>Hover đổi surface 150ms; press `scale(.98)` 120ms; easing một đường</td></tr>
+      <tr><td>Mọi thứ là pill `9999px`</td><td>Details</td><td>Radius theo cỡ: control 8, card 12, panel 16; nested = outer − padding</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px; color:#85858b; margin-top:16px">
+    Tự dựng lại từ skill <b>unslop</b> của Damir Sokolovsky (<a href="https://x.com/heydamir" style="color:#a1a1a6">@heydamir</a>),
+    <a href="https://github.com/heydamir/unslop" style="color:#a1a1a6">github.com/heydamir/unslop</a> — CC BY 4.0.
+  </p>
+</div>
+
+<script>
+  const screen = document.getElementById('screen');
+  const btnBefore = document.getElementById('btn-before');
+  const btnAfter = document.getElementById('btn-after');
+  const title = document.getElementById('page-title');
+  const searchLabel = document.querySelector('.search span:not(.kbd)');
+
+  // Giá trị gốc lấy 1 lần lúc khởi tạo. Không đọc lại dataset mỗi lần đổi:
+  // data-fmt không giá trị → dataset.fmt === "" và "" ?? x = "" (bug làm mất số).
+  const figures = [...document.querySelectorAll('.figure')].map((el) => ({
+    el, raw: el.textContent.trim(),
+  }));
+  const changes = [...document.querySelectorAll('[data-change]')].map((el) => {
+    const [value, ref] = el.dataset.change.split('|');
+    return { el, value, ref };
+  });
+
+  // Lớp CSS đổi, HTML giữ nguyên → đúng tinh thần unslop: morph, không swap cấu trúc.
+  function setMode(clean) {
+    screen.classList.toggle('is-clean', clean);
+    screen.classList.toggle('is-slop', !clean);
+    btnBefore.setAttribute('aria-pressed', String(!clean));
+    btnAfter.setAttribute('aria-pressed', String(clean));
+
+    // pass Copy: greeting → tên kỳ báo cáo; placeholder dài → ngắn;
+    // "+12%!!" → "+12% vs last month" (một thay đổi phải nói nó so với cái gì)
+    title.innerHTML = clean ? 'October 2026' : 'Welcome back, Damir <em>👋</em>';
+    searchLabel.textContent = clean ? 'Search' : 'Search anything...';
+    changes.forEach(({ el, value, ref }) => {
+      el.innerHTML = clean ? `<b>${value}</b> ${ref}` : `<b>${value}</b>!!`;
+    });
+
+    // pass Type: số dùng tabular-nums, không tracking âm ở cỡ nhỏ
+    figures.forEach(({ el, raw }) => {
+      el.textContent = raw;
+      el.style.fontVariantNumeric = clean ? 'tabular-nums' : 'normal';
+    });
+  }
+
+  btnBefore.addEventListener('click', () => setMode(false));
+  btnAfter.addEventListener('click', () => setMode(true));
+
+  // ?mode=after mở thẳng bản đã sửa (tiện chụp preview). Gọi setMode khi khởi
+  // tạo để bản "Trước" cũng lấy đúng copy/format của nó, không phụ thuộc HTML.
+  setMode(new URLSearchParams(location.search).get('mode') === 'after');
+</script>
+</body>
+</html>
