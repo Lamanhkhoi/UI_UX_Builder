@@ -18,4 +18,5 @@
 | [ui-selection-and-scores](ui-selection-and-scores/SKILL.md) | Use when building pickers, filters or score panels. | 1.0.0 |
 | [ui-ux-builder-toolbox](ui-ux-builder-toolbox/SKILL.md) | Use when saving work to Khoi's UI_UX_Builder repo. | 1.1.0 |
 | [ui-ux-learning-intake](ui-ux-learning-intake/SKILL.md) | Use when Khoi gives UI/UX material to learn from. | 1.0.0 |
+| [ui-ux-psychology](ui-ux-psychology/SKILL.md) | Use when judging usability or running user tests. | 1.0.0 |
 | [ui-visual-design](ui-visual-design/SKILL.md) | Use when laying out or styling any interface. | 1.0.0 |

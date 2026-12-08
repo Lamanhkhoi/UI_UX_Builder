@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aesthetic-usability effect — demo</title>
+<!--
+  Tự dựng lại từ Nielsen Norman Group (article + video 2 phút, YouTube NG7MINxqVE0), KHÔNG copy.
+  Mục đích: tách 2 trục mà hiệu ứng này làm người ta lẫn —
+    (a) thẩm mỹ  → do con người đánh giá, máy không đo được
+    (b) chi phí tương tác → đo được: số hành động để xong cùng một task
+  Ba bản cùng nội dung, cùng task. Chỉ khác hình thức và thứ tự thông tin.
+-->
+<link rel="stylesheet" href="../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="../../../components/neutral/form/field/styles.css">
+<link rel="stylesheet" href="../../../components/neutral/action/button/styles.css">
+<style>
+  body { margin: 0; padding: 28px 20px 60px; background: var(--bg); color: var(--text);
+         font-family: Inter, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; line-height: 1.55; }
+  .page { max-width: 1080px; margin: 0 auto; display: grid; gap: 26px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  .lead { margin: 0; font-size: 14px; color: var(--text-muted); max-width: 78ch; }
+
+  .study { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; font-size: 13px; color: var(--text-muted); }
+  .study b { color: var(--text); }
+
+  .cards { display: grid; gap: 16px; grid-template-columns: minmax(0,1fr); }
+  @media (min-width: 900px) { .cards { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+
+  .cell { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; min-width: 0; }
+  .cell__head { padding: 12px 14px; border-block-end: 1px solid var(--border); display: grid; gap: 2px; }
+  .cell__name { font-size: 13px; font-weight: 600; }
+  .cell__note { font-size: 11.5px; color: var(--text-muted); }
+  .cell__body { padding: 16px 14px; display: grid; gap: 12px; align-content: start; }
+  .cell__foot { padding: 10px 14px; border-block-start: 1px solid var(--border); display: flex; justify-content: space-between;
+                align-items: center; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .cell__foot b { color: var(--text); font-weight: 600; font-size: 13px; }
+  .cell[data-done="true"] .cell__foot b { color: var(--success); }
+
+  /* ---------- BẢN THÔ: cố tình không dùng token spacing/typography ---------- */
+  .raw { font-family: "Times New Roman", Times, serif; }
+  .raw h3 { font-size: 15px; margin: 0 0 6px; font-weight: 700; }
+  .raw label { font-size: 13px; }
+  .raw input { display: block; width: 100%; margin: 2px 0 10px; font: inherit; font-size: 13px; padding: 2px; }
+  .raw button { font: inherit; font-size: 13px; padding: 3px 8px; border: 2px outset #b5b5b5; background: #e8e8e8; color: #000; cursor: pointer; }
+  .raw p.small { font-size: 11px; margin: 8px 0 0; color: #6b6b6b; }
+
+  /* ---------- BẢN ĐẸP ---------- */
+  .pretty { /* dùng component thật: .ui-field + .ui-btn */ }
+  .pretty .hero { border-radius: 10px; padding: 14px 12px; margin-bottom: 4px;
+                  background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 92%, white), var(--accent));
+                  color: var(--on-accent); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+
+  /* ---------- BẢN BẪY ---------- */
+  .trap .hero { block-size: 92px; border-radius: 10px; margin-bottom: 4px;
+                background:
+                  radial-gradient(120% 140% at 15% 15%, color-mix(in oklab, var(--accent) 55%, transparent), transparent 60%),
+                  linear-gradient(135deg, color-mix(in oklab, var(--accent) 84%, white), var(--accent));
+                display: grid; place-items: end start; padding: 10px 12px; color: var(--on-accent); font-size: 12px; }
+  .trap details { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .trap summary { font-size: 13px; cursor: pointer; color: var(--text-muted); }
+  .trap details[open] summary { margin-bottom: 10px; }
+  .trap .save-wrap { display: grid; gap: 8px; }
+
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted); }
+  .legend code { font-family: ui-monospace, Consolas, monospace; }
+  .foot { font-size: 12px; color: var(--text-muted); border-block-start: 1px solid var(--border); padding-block-start: 14px; }
+  .foot a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header style="display:grid;gap:8px">
+    <h1>Aesthetic-usability effect — hai trục bị lẫn</h1>
+    <p class="lead">Người dùng tin đồ <em>đẹp</em> thì <em>dùng tốt</em>. Hiệu ứng này có thật, nhưng nó khiến ta đánh giá sai khi test.
+       Ba bản dưới đây cùng một nội dung, cùng một task. Chỉ khác hình thức và <b>thứ tự thông tin</b> — và đó mới là thứ đổi chi phí tương tác.</p>
+    <div class="legend">
+      <span>Task: điền tên công thức → bấm <b>Lưu</b></span>
+      <span>· Ô “hành động” đếm <code>pointerdown</code> trong từng khung, dừng khi xong task.</span>
+    </div>
+  </header>
+
+  <div class="study">
+    <b>Nghiên cứu gốc:</b> Kurosu &amp; Kashimura (Hitachi Design Center, CHI ’95) cho 252 người chấm 26 biến thể UI máy ATM.
+    Tương quan <b>đẹp ↔ cảm nhận dễ dùng</b> mạnh hơn <b>đẹp ↔ dễ dùng thật</b>.
+  </div>
+
+  <div class="cards">
+    <!-- ===== 1. BẢN THÔ ===== -->
+    <section class="cell" data-key="raw">
+      <div class="cell__head">
+        <span class="cell__name">1 · Bản thô</span>
+        <span class="cell__note">Không thiết kế: font serif mặc định, nút kiểu Windows 95.</span>
+      </div>
+      <div class="cell__body raw">
+        <h3>Công thức mới</h3>
+        <label for="raw-name">Tên công thức</label>
+        <input id="raw-name" placeholder="Bún chả Hà Nội" />
+        <button type="button" data-save>Lưu</button>
+        <p class="small">Lưu vào bộ sưu tập của bạn.</p>
+      </div>
+      <div class="cell__foot"><span>Thẩm mỹ: thấp</span><span>hành động: <b data-count>0</b></span></div>
+    </section>
+
+    <!-- ===== 2. BẢN ĐẸP ===== -->
+    <section class="cell" data-key="pretty">
+      <div class="cell__head">
+        <span class="cell__name">2 · Bản thiết kế</span>
+        <span class="cell__note">Cùng nội dung, dùng component thật (field 36px, button md).</span>
+      </div>
+      <div class="cell__body pretty">
+        <div class="hero">Bộ sưu tập của bạn</div>
+        <div class="ui-field">
+          <label class="ui-field__label" for="pretty-name">Tên công thức</label>
+          <input class="ui-field__control" id="pretty-name" placeholder="Bún chả Hà Nội" />
+          <p class="ui-field__hint">Hiện với mọi người trong nhóm.</p>
+        </div>
+        <div>
+          <button class="ui-btn" data-variant="default" data-size="md" data-save>Lưu</button>
+        </div>
+      </div>
+      <div class="cell__foot"><span>Thẩm mỹ: cao</span><span>hành động: <b data-count>0</b></span></div>
+    </section>
+
+    <!-- ===== 3. BẢN BẪY ===== -->
+    <section class="cell" data-key="trap">
+      <div class="cell__head">
+        <span class="cell__name">3 · Đẹp nhưng giấu chức năng</span>
+        <span class="cell__note">Đẹp như bản 2, nhưng nút Lưu bị đẩy vào “Tuỳ chọn nâng cao” vì nó làm hỏng bố cục.</span>
+      </div>
+      <div class="cell__body trap">
+        <div class="hero">Bộ sưu tập của bạn</div>
+        <div class="ui-field">
+          <label class="ui-field__label" for="trap-name">Tên công thức</label>
+          <input class="ui-field__control" id="trap-name" placeholder="Bún chả Hà Nội" />
+        </div>
+        <details>
+          <summary>Tuỳ chọn nâng cao</summary>
+          <div class="save-wrap">
+            <div class="ui-field">
+              <label class="ui-field__label" for="trap-vis">Chế độ hiển thị</label>
+              <input class="ui-field__control" id="trap-vis" value="Công khai" readonly />
+            </div>
+            <div><button class="ui-btn" data-variant="default" data-size="md" data-save>Lưu</button></div>
+          </div>
+        </details>
+      </div>
+      <div class="cell__foot"><span>Thẩm mỹ: cao</span><span>hành động: <b data-count>0</b></span></div>
+    </section>
+  </div>
+
+  <p class="foot">Nguồn: <a href="https://www.nngroup.com/articles/aesthetic-usability-effect/">NN/G article</a> ·
+     <a href="https://www.nngroup.com/videos/aesthetic-usability-effect/">NN/G video</a> (2 phút, Kathryn Whitenton).
+     Tự dựng lại, không dùng hình/video của NN/G. Đọc note đầy đủ ở <code>README.md</code> cùng thư mục.</p>
+</div>
+
+<script>
+  /* Đếm hành động: mỗi pointerdown trong một khung = 1. Dừng khi task xong (bấm Lưu).
+     Cố tình KHÔNG đếm focus: người dùng bàn phím Tab vào ô cũng nên tính là 1 hành động,
+     nhưng để phép đo này đơn giản và tái lập được, chỉ đếm pointerdown + keydown Tab.
+     Số tuyệt đối không quan trọng — điều cần thấy là 3 khung có cùng task mà số khác nhau. */
+  document.querySelectorAll('.cell').forEach((cell) => {
+    const countEl = cell.querySelector('[data-count]');
+    let n = 0;
+    let done = false;
+
+    function bump() {
+      if (done) return;
+      n += 1;
+      countEl.textContent = n;
+    }
+
+    cell.addEventListener('pointerdown', bump, true);
+    cell.addEventListener('keydown', (e) => { if (e.key === 'Tab') bump(); }, true);
+
+    cell.querySelectorAll('[data-save]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (done) return;
+        done = true;
+        cell.dataset.done = 'true';
+        countEl.textContent = n;
+        const name = cell.querySelector('input')?.value?.trim() || '';
+        cell.querySelector('.cell__foot span:first-child').textContent = name ? 'Đã lưu: ' + name : 'Đã lưu';
+      });
+    });
+  });
+</script>
+</body>
+</html>

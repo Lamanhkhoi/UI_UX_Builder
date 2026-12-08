@@ -66,5 +66,6 @@ Nguyên tắc: **patch skill theo chủ đề có sẵn trước**; chỉ tạo 
 | [unslop (Damir Sokolovsky, CC BY 4.0)](done/2026-12-08-anti-slop.md) | 2026-12-08 | skill `ui-anti-slop`, demo before/after `learn/notes/2026-12-08-anti-slop/` |
 | [21stdev đợt 1: navbar, menu, accordion, form (không license → tự viết lại)](done/2026-12-09-21stdev-batch-1.md) | 2026-12-09 | 4 component `components/neutral/`, token `neutral-ink`, tool `react-check`, skill `ui-forms` + cập nhật `ui-motion-craft` |
 | [shadcn/ui: kiến trúc component library (MIT)](done/2026-12-09-shadcn-ui.md) | 2026-12-09 | skill `ui-component-library`; đợt 2: `button`, `badge`, `alert`, `field` |
+| [NN/G: aesthetic-usability effect (article + video)](done/2026-12-09-aesthetic-usability-effect.md) | 2026-12-09 | skill `ui-ux-psychology`; demo 3 bản đo số hành động (2/2/3) |
 
 > Tài liệu có bản quyền (sách, khóa học trả phí): khi repo còn public, chỉ để note tự viết, không để file gốc.
