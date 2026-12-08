@@ -20,6 +20,7 @@ fonts/**/commercial/
 # ── Môi trường ────────────────────────────────────────────────────
 node_modules/
 dist/
+tools/react-check/out/
 .cache/
 __pycache__/
 *.pyc

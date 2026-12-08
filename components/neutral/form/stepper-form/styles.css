@@ -1,0 +1,186 @@
+/* stepper-form — dùng chung cho demo.html và Component.jsx.
+   Màu: biến vai trò từ colors/neutral-ink/tokens.css.
+   Ý tưởng từ 21stdev/cascade-signup-form (không license) — TỰ VIẾT LẠI, bỏ panel ảnh + confetti. */
+
+.sf {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  font-family: "Inter", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  color: var(--text);
+}
+.sf-card {
+  padding: 28px clamp(20px, 7cqi, 40px) 24px;
+  border-radius: 24px;
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--border), 0 2px 6px rgba(var(--shadow-color), .05), 0 30px 70px -30px rgba(var(--shadow-color), .35);
+  animation: sf-rise .5s cubic-bezier(.2, .9, .25, 1) both;
+}
+@keyframes sf-rise { from { opacity: 0; transform: translateY(16px); } }
+
+.sf-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font-size: 13px; color: var(--text-muted); }
+.sf-top a { color: var(--text); font-weight: 600; }
+.sf-top a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
+.sf-h { margin: 0 0 4px; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
+.sf-sub { margin: 0 0 22px; font-size: 15px; color: var(--text-muted); }
+
+/* ---- thanh bước ---- */
+.sf-steps { display: flex; align-items: center; margin: 0 0 24px; padding: 0; list-style: none; }
+.sf-steps li { display: contents; }
+.sf-step { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+.sf-step[data-state="now"], .sf-step[data-state="done"] { color: var(--text); }
+.sf-dot {
+  display: grid; place-items: center;
+  width: 26px; height: 26px;
+  border-radius: 999px;
+  font-size: 12px; font-weight: 600;
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  transition: background .3s, color .3s, box-shadow .3s, transform .4s cubic-bezier(.34, 1.8, .64, 1);
+}
+.sf-step[data-state="now"] .sf-dot { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 4px var(--bg-subtle); transform: scale(1.08); }
+.sf-step[data-state="done"] .sf-dot { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.sf-dot svg path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sf-draw .35s .1s ease-out forwards; }
+.sf-rail { flex: 1; min-width: 16px; height: 2px; margin: 0 10px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.sf-rail i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .5s cubic-bezier(.65, 0, .35, 1); }
+.sf-rail[data-on] i { transform: scaleX(1); }
+/* Hẹp: chỉ hiện nhãn bước ĐANG làm, nhãn khác ẩn kiểu sr-only (trình đọc màn hình vẫn đọc).
+   Đo ở 375px: hiện đủ 3 nhãn thì "Hồ sơ" tràn ra sát mép thẻ. */
+@container (max-width: 400px) {
+  .sf-step:not([data-state="now"]) .sf-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* ---- các ô ---- */
+.sf-pane { display: flex; flex-direction: column; gap: 14px; }
+/* Đi tới: trượt từ phải 26px; quay lại: từ trái. Trễ 60ms mỗi ô để mắt đi theo thứ tự. */
+.sf-pane > * { animation: sf-in .45s cubic-bezier(.2, .9, .25, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.sf-pane[data-dir="back"] > * { animation-name: sf-in-back; }
+@keyframes sf-in { from { opacity: 0; transform: translateX(26px); } }
+@keyframes sf-in-back { from { opacity: 0; transform: translateX(-26px); } }
+
+.sf-f { position: relative; }
+.sf-in {
+  box-sizing: border-box;
+  width: 100%;
+  height: 56px;
+  padding: 22px 16px 6px;
+  border: 0;
+  border-radius: 14px;
+  outline: 0;
+  /* 16px, không nhỏ hơn: iOS Safari tự zoom trang khi focus vào ô có chữ < 16px. Bản gốc dùng 15px. */
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text);
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--border-strong);   /* viền control ≥ 3:1 (4.83:1) */
+  transition: box-shadow .2s, background .2s;
+}
+.sf-in:hover { box-shadow: inset 0 0 0 1px var(--text-muted); }
+.sf-in:focus { background: var(--bg); box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.sf-f[data-bad] .sf-in { box-shadow: inset 0 0 0 2px var(--danger); }
+.sf-f[data-good] .sf-in { padding-right: 46px; }
+.sf-f.is-shake { animation: sf-shake .42s cubic-bezier(.36, .07, .19, .97); }
+/* Bản React: 2 tên keyframes giống hệt, xen kẽ mỗi lần bấm → trình duyệt chạy lại animation mà không cần gỡ/gắn lại phần tử. */
+.sf-f.is-shake-b { animation: sf-shake-b .42s cubic-bezier(.36, .07, .19, .97); }
+@keyframes sf-shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(3px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }
+@keyframes sf-shake-b { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(3px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }
+
+/* Nhãn nổi: nằm trong ô khi trống, thu nhỏ lên trên khi focus/có chữ. 16px × .75 = 12px (bản gốc 15 × .76 = 11.4px). */
+.sf-lab {
+  position: absolute; left: 16px; top: 17px;
+  font-size: 16px; line-height: 1.4;
+  color: var(--text-muted);
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition: transform .2s cubic-bezier(.2, .9, .25, 1), color .2s;
+}
+.sf-in:focus + .sf-lab, .sf-in:not(:placeholder-shown) + .sf-lab { transform: translateY(-11px) scale(.75); }
+.sf-f[data-bad] .sf-lab { color: var(--danger); }
+
+.sf-msg { display: flex; align-items: flex-start; gap: 6px; margin: 6px 2px 0; font-size: 13px; line-height: 1.45; color: var(--danger); }
+.sf-msg svg { flex: none; margin-top: 2px; }
+.sf-tick { position: absolute; right: 14px; top: 16px; width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; color: var(--success); animation: sf-pop .4s cubic-bezier(.34, 1.8, .64, 1) both; }
+.sf-tick path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sf-draw .3s .1s ease-out forwards; }
+.sf-spin { position: absolute; right: 16px; top: 19px; width: 18px; height: 18px; border-radius: 999px; border: 2px solid var(--border); border-top-color: var(--text); animation: sf-rot .7s linear infinite; }
+.sf-eye { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--text-muted); cursor: pointer; display: grid; place-items: center; }
+.sf-eye:hover { color: var(--text); background: var(--bg); }
+.sf-eye:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+
+/* Độ mạnh mật khẩu: 4 vạch + CHỮ (không chỉ dựa vào màu) + checklist */
+.sf-meter { display: flex; align-items: center; gap: 10px; margin: 10px 2px 0; }
+.sf-bars { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.sf-bars i { height: 4px; border-radius: 4px; background: var(--border); position: relative; overflow: hidden; }
+.sf-bars i::after { content: ""; position: absolute; inset: 0; background: var(--sf-c, var(--text)); transform: scaleX(var(--on, 0)); transform-origin: left; transition: transform .35s cubic-bezier(.34, 1.3, .64, 1); transition-delay: calc(var(--k, 0) * 50ms); }
+.sf-level { min-width: 6.5em; text-align: right; font-size: 13px; font-weight: 600; color: var(--sf-c, var(--text-muted)); }
+.sf-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 10px 2px 0; padding: 0; list-style: none; font-size: 13px; color: var(--text-muted); }
+.sf-rules li { display: flex; align-items: center; gap: 7px; }
+.sf-rules li[data-ok] { color: var(--text); }
+.sf-rules i { flex: none; width: 16px; height: 16px; border-radius: 999px; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--border-strong); transition: background .2s, box-shadow .2s; }
+.sf-rules li[data-ok] i { background: var(--success); box-shadow: none; color: var(--bg); }
+.sf-rules i svg { opacity: 0; }
+.sf-rules li[data-ok] i svg { opacity: 1; }
+
+/* ---- chọn vai trò + đồng ý ---- */
+.sf-fs { border: 0; margin: 0; padding: 0; min-width: 0; }
+.sf-legend { margin: 0 0 10px; padding: 0; font-size: 14px; font-weight: 600; }
+.sf-roles { display: flex; flex-wrap: wrap; gap: 8px; }
+.sf-role { position: relative; }
+.sf-role input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sf-role span { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 12px; cursor: pointer; font-size: 15px; font-weight: 500; background: var(--bg-subtle); box-shadow: inset 0 0 0 1px var(--border-strong); transition: background .2s, color .2s, transform .2s; }
+.sf-role span:hover { box-shadow: inset 0 0 0 1px var(--text-muted); }
+.sf-role input:checked + span { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.sf-role input:focus-visible + span { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.sf-check { position: relative; display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--text-muted); cursor: pointer; }
+.sf-check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sf-box { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 6px; display: grid; place-items: center; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--border-strong); color: var(--on-accent); transition: background .2s, box-shadow .2s; }
+.sf-check input:checked + .sf-box { background: var(--accent); box-shadow: none; }
+.sf-check input:focus-visible + .sf-box { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.sf-box svg { opacity: 0; transform: scale(.4); transition: opacity .2s, transform .25s cubic-bezier(.34, 1.8, .64, 1); }
+.sf-check input:checked + .sf-box svg { opacity: 1; transform: none; }
+.sf-check[data-bad] .sf-box { box-shadow: inset 0 0 0 2px var(--danger); }
+.sf-check a { color: var(--text); font-weight: 600; }
+
+/* ---- nút ---- */
+.sf-nav { display: flex; gap: 10px; margin-top: 24px; }
+.sf-btn {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  height: 52px;
+  border: 0; border-radius: 14px;
+  font: inherit; font-size: 16px; font-weight: 600;
+  color: var(--on-accent); background: var(--accent);
+  cursor: pointer;
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), opacity .2s;
+}
+.sf-btn:active { transform: scale(.98); }
+.sf-btn:disabled { cursor: progress; opacity: .75; }
+.sf-btn svg { transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.sf-btn:hover svg { transform: translateX(3px); }
+.sf-back { flex: none; width: 52px; height: 52px; border: 0; border-radius: 14px; display: grid; place-items: center; color: var(--text); background: var(--bg-subtle); box-shadow: inset 0 0 0 1px var(--border-strong); cursor: pointer; }
+.sf-back:active { transform: scale(.94); }
+.sf-btn:focus-visible, .sf-back:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.sf-ring { width: 18px; height: 18px; border-radius: 999px; border: 2.5px solid currentColor; border-top-color: transparent; animation: sf-rot .7s linear infinite; }
+.sf-err { margin: 14px 0 0; padding: 11px 14px; border-radius: 12px; font-size: 14px; color: var(--danger); background: var(--bg-subtle); box-shadow: inset 0 0 0 1px var(--danger); }
+
+/* ---- xong ---- */
+.sf-done { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 0 12px; gap: 6px; }
+.sf-badge { display: grid; place-items: center; width: 80px; height: 80px; margin-bottom: 14px; border-radius: 999px; background: var(--accent); color: var(--on-accent); animation: sf-pop .5s cubic-bezier(.34, 1.8, .64, 1) both; }
+.sf-badge path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sf-draw .45s .3s ease-out forwards; }
+.sf-done h3 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.sf-done p { margin: 0; color: var(--text-muted); font-size: 15px; }
+
+.sf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+@keyframes sf-pop { from { transform: scale(0); } }
+@keyframes sf-draw { to { stroke-dashoffset: 0; } }
+@keyframes sf-rot { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-card, .sf-pane > *, .sf-f.is-shake, .sf-f.is-shake-b, .sf-tick, .sf-badge { animation: none !important; }
+  .sf-dot svg path, .sf-tick path, .sf-badge path { animation: none !important; stroke-dashoffset: 0; }
+  .sf-spin, .sf-ring { animation-duration: 1.6s; }       /* vòng chờ vẫn quay (là thông tin), chỉ chậm lại */
+  .sf-dot, .sf-rail i, .sf-lab, .sf-bars i::after, .sf-box svg, .sf-role span { transition-duration: .01ms !important; }
+}

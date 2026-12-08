@@ -1,0 +1,45 @@
+/* neutral-ink — bộ token trung tính cho component thư viện.
+   Component chỉ dùng biến VAI TRÒ bên dưới (--bg, --text, --accent...).
+   Muốn đổi brand: viết file token khác có cùng tên vai trò, không sửa component.
+   Contrast đo bằng tools/contrast.py — xem README.md cùng thư mục. */
+:root {
+  --bg: #FFFFFF;
+  --bg-subtle: #F4F4F5;
+  --bg-inverse: #18181B;
+  --text: #18181B;              /* 17.72:1 trên --bg */
+  --text-muted: #52525B;        /* 7.73:1 trên --bg, 7.03:1 trên --bg-subtle */
+  --text-inverse: #FAFAFA;
+  --text-inverse-muted: #A1A1AA;
+  --accent: #18181B;            /* trung tính: điểm nhấn = mực */
+  --accent-text: #18181B;
+  --on-accent: #FFFFFF;
+  --border: #E4E4E7;            /* 1.27:1 — CHỈ cho đường kẻ trang trí */
+  --border-strong: #71717A;     /* 4.83:1 — viền input, control (cần >= 3:1) */
+  --focus-ring: #18181B;
+  --danger: #B42318;            /* 6.57:1 */
+  --success: #067647;           /* 5.69:1 */
+  --glass: rgba(255, 255, 255, 0.72);
+  --shadow-color: 24, 24, 27;   /* dùng trong rgba(var(--shadow-color), a) */
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0F0F11;
+  --bg-subtle: #1C1C1F;
+  --bg-inverse: #FAFAFA;
+  --text: #FAFAFA;              /* 18.34:1 */
+  --text-muted: #A1A1AA;        /* 7.47:1 trên --bg, 6.63:1 trên --bg-subtle */
+  --text-inverse: #18181B;
+  --text-inverse-muted: #52525B;
+  --accent: #FAFAFA;
+  --accent-text: #FAFAFA;
+  --on-accent: #18181B;         /* 16.97:1 trên --accent */
+  --border: #27272A;
+  --border-strong: #71717A;     /* 3.96:1 — đủ 3:1 cho viền control */
+  --focus-ring: #FAFAFA;
+  --danger: #F97066;            /* 6.87:1 */
+  --success: #47CD89;           /* 9.45:1 */
+  --glass: rgba(15, 15, 17, 0.66);
+  --shadow-color: 0, 0, 0;
+  color-scheme: dark;
+}

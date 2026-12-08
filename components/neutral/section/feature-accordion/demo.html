@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>feature-accordion — demo</title>
+<link rel="stylesheet" href="../../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: "Inter", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; }
+  .page { padding: 56px 16px 96px; }
+  .tools { position: fixed; right: 16px; bottom: 16px; z-index: 5; }
+  .tools button { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong);
+                  background: var(--bg); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+  .tools button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="fa" id="fa" aria-labelledby="fa-title">
+    <div class="fa-grid">
+      <div class="fa-head">
+        <h2 class="fa-title" id="fa-title">Dự án chạy đều, kể cả khi bạn bận việc khác.</h2>
+        <button class="fa-pause" type="button"></button>
+      </div>
+      <div class="fa-list" id="fa-list">
+        <div class="fa-panel" aria-hidden="true"><div class="fa-bar"></div></div>
+      </div>
+      <!-- Thẻ chỉ minh hoạ, toàn bộ thông tin đã có trong phần mô tả → aria-hidden -->
+      <div class="fa-card" aria-hidden="true"><div class="fa-snippet"></div></div>
+    </div>
+  </section>
+</div>
+<div class="tools"><button type="button" id="theme" aria-pressed="false">Giao diện tối</button></div>
+
+<script>
+/* ---------- Dữ liệu mẫu (trung tính) ---------- */
+const FEATURES = [
+  { id: "plan", title: "Lên kế hoạch", tone: "var(--bg-inverse)",
+    desc: "Chia dự án thành từng mốc có hạn chót rõ ràng. Mọi người nhìn cùng một lịch, không ai phải hỏi lại.",
+    snippet: '<span class="fa-chip">3 mốc trong tháng 12</span><div class="fa-shell"><div class="fa-item"><span class="fa-disc">12</span><div><b>Bàn giao bản thiết kế</b><small>Thứ Sáu · 17:00</small></div></div></div>' },
+  { id: "assign", title: "Giao việc", tone: "var(--text-muted)",
+    desc: "Mỗi việc có một người chịu trách nhiệm. Giao xong là người nhận được báo ngay trên điện thoại.",
+    snippet: '<div class="fa-shell"><div class="fa-item"><span class="fa-disc">NA</span><div><b>Nguyễn An</b><small>Nhận việc · 2 phút trước</small></div><em>3 việc</em></div></div>' },
+  { id: "track", title: "Theo dõi tiến độ", tone: "var(--border-strong)",
+    desc: "Một con số cho biết dự án đang ở đâu. Không cần mở bảng tính, không cần họp để cập nhật.",
+    snippet: '<div class="fa-shell"><div class="fa-item"><span class="fa-disc">%</span><div><b>Website Lumen</b><small>Còn 6 ngày</small></div><em>64%</em></div><div class="fa-meter"><i data-to="64"></i></div></div>' },
+  { id: "report", title: "Báo cáo cuối tuần", tone: "var(--bg-inverse)",
+    desc: "Chiều thứ Sáu, mọi người nhận một bản tóm tắt ngắn: xong gì, trễ gì, tuần sau làm gì.",
+    snippet: '<div class="fa-shell"><div class="fa-item"><span class="fa-disc">✓</span><div><b>Tuần 49</b><small>12 việc xong · 1 việc trễ</small></div></div></div>' },
+];
+/* 6s/mục thay vì 1.85s của bản gốc: mô tả ~18 từ, đọc 200–250 từ/phút → 4.3–5.4s. */
+const INTERVAL = 6000;
+const PANEL_TAU = 70;      // ms — hằng số thời gian của panel đuổi theo (đo từ bản gốc)
+const SNIPPET_OUT = 140;   // ms — snippet cũ ra trước
+
+/* ---------- Dựng danh sách ---------- */
+const list = document.getElementById("fa-list");
+list.insertAdjacentHTML("beforeend", FEATURES.map((f, i) =>
+  '<div class="fa-row" data-i="' + i + '"><button class="fa-btn" type="button" aria-expanded="false" aria-controls="fa-d-' + f.id + '">' +
+  '<span class="fa-name">' + f.title + '</span>' +
+  '<span class="fa-desc" id="fa-d-' + f.id + '"><span><p>' + f.desc + "</p></span></span></button></div>").join(""));
+
+const rows = [...list.querySelectorAll(".fa-row")];
+const btns = rows.map((r) => r.querySelector(".fa-btn"));
+const panel = list.querySelector(".fa-panel");
+const bar = list.querySelector(".fa-bar");
+const card = document.querySelector(".fa-card");
+const snippet = document.querySelector(".fa-snippet");
+const pauseBtn = document.querySelector(".fa-pause");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+let active = -1, elapsed = 0, hovering = false, kbFocus = false, userPaused = reduced.matches, visible = true;
+
+/* ---------- Chọn mục ---------- */
+let swapTimer = 0;
+function select(i) {
+  i = (i + FEATURES.length) % FEATURES.length;
+  elapsed = 0;
+  if (i === active) return;
+  active = i;
+  rows.forEach((r, k) => {
+    r.toggleAttribute("data-active", k === i);
+    r.toggleAttribute("data-before-active", k === i - 1);
+    btns[k].setAttribute("aria-expanded", String(k === i));
+  });
+  card.style.setProperty("--fa-tone", FEATURES[i].tone);
+  // Snippet: ra hết rồi mới vào (không chồng 2 lớp → không bị "nhoè đôi").
+  clearTimeout(swapTimer);
+  const put = () => {
+    snippet.innerHTML = FEATURES[i].snippet;
+    snippet.classList.remove("is-out");
+    // Thanh tiến độ trong snippet đầy dần mỗi lần xuất hiện: đặt 0, frame sau mới đặt giá trị.
+    snippet.querySelectorAll("[data-to]").forEach((m) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => (m.style.width = m.dataset.to + "%"))));
+  };
+  if (reduced.matches || !snippet.innerHTML) { put(); } else { snippet.classList.add("is-out"); swapTimer = setTimeout(put, SNIPPET_OUT); }
+  wakePanel();
+}
+
+/* ---------- Panel đuổi theo hàng đang mở ---------- */
+// Hàng đang co/giãn nên mỗi frame đọc lại vị trí thật, rồi tiến tới đó 1 - e^(-dt/τ). Ổn định thì dừng rAF.
+const cur = { top: -1, h: 0 };
+let panelRaf = 0, lastT = 0, changedAt = 0;
+function runPanel(now) {
+  panelRaf = 0;
+  const row = rows[active];
+  if (!row) return;
+  const top = row.offsetTop, h = row.offsetHeight;
+  const dt = Math.min(64, now - lastT); lastT = now;
+  if (cur.top < 0 || reduced.matches) { cur.top = top; cur.h = h; }
+  else {
+    const k = 1 - Math.exp(-dt / PANEL_TAU);
+    cur.top += (top - cur.top) * k; cur.h += (h - cur.h) * k;
+    if (Math.abs(top - cur.top) < 0.05) cur.top = top;
+    if (Math.abs(h - cur.h) < 0.05) cur.h = h;
+  }
+  panel.style.transform = "translateY(" + cur.top.toFixed(2) + "px)";
+  panel.style.height = cur.h.toFixed(2) + "px";
+  const settled = cur.top === top && cur.h === h && now - changedAt > 500;
+  if (!settled) panelRaf = requestAnimationFrame(runPanel);
+}
+function wakePanel() {
+  changedAt = performance.now();
+  if (!panelRaf) { lastT = performance.now(); panelRaf = requestAnimationFrame(runPanel); }
+}
+new ResizeObserver(wakePanel).observe(list);
+
+/* ---------- Tự chuyển mục + thanh thời gian (1 vòng rAF, không re-render) ---------- */
+function paused() { return userPaused || hovering || kbFocus || !visible || document.hidden; }
+let lastTick = performance.now();
+function tick(now) {
+  const dt = Math.min(64, now - lastTick); lastTick = now;
+  const p = paused();
+  if (!p) elapsed += dt;
+  bar.style.width = p ? "0%" : (Math.min(1, elapsed / INTERVAL) * 100).toFixed(2) + "%";
+  if (!p && elapsed >= INTERVAL) select(active + 1);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.15 }).observe(document.getElementById("fa"));
+
+/* ---------- Tương tác ---------- */
+list.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hovering = true; });
+list.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hovering = false; elapsed = 0; } });
+btns.forEach((b, i) => {
+  b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") select(i); });
+  b.addEventListener("click", () => select(i));
+  b.addEventListener("focus", () => { if (b.matches(":focus-visible")) kbFocus = true; select(i); });
+});
+list.addEventListener("focusout", (e) => { if (!list.contains(e.relatedTarget)) { kbFocus = false; elapsed = 0; } });
+// Mũi tên lên/xuống, Home, End: chuyển focus giữa các hàng (focus = chọn)
+list.addEventListener("keydown", (e) => {
+  const map = { ArrowDown: 1, ArrowUp: -1, Home: "first", End: "last" };
+  if (!(e.key in map)) return;
+  e.preventDefault();
+  const at = btns.indexOf(document.activeElement);
+  const d = map[e.key];
+  const next = d === "first" ? 0 : d === "last" ? btns.length - 1 : (Math.max(0, at) + d + btns.length) % btns.length;
+  btns[next].focus();
+});
+
+const ICON_PAUSE = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.5v9M10 2.5v9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.5 11 7 4 11.5Z" fill="currentColor"/></svg>';
+function renderPause() {
+  // Chỉ đổi NHÃN, không dùng aria-pressed: dùng cả hai thì trình đọc màn hình đọc "Tự chạy, đã nhấn" → khó hiểu.
+  pauseBtn.innerHTML = userPaused ? ICON_PLAY + "Tự chạy" : ICON_PAUSE + "Tạm dừng";
+}
+pauseBtn.addEventListener("click", () => { userPaused = !userPaused; elapsed = 0; renderPause(); });
+renderPause();
+select(0);
+
+/* ---------- Nút đổi giao diện (chỉ của trang demo) ---------- */
+document.getElementById("theme").addEventListener("click", (e) => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  e.currentTarget.setAttribute("aria-pressed", String(dark));
+  e.currentTarget.textContent = dark ? "Giao diện sáng" : "Giao diện tối";
+});
+</script>
+</body>
+</html>

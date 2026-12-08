@@ -30,6 +30,8 @@ gradient) because no concrete reference idea was chosen.
 ```
 
 Browse: double-click `~/Documents/design-corpus/Mo-thu-vien.bat` (or `gallery/index.html`).
+
+Same folder is reachable inside the toolbox repo as `C:\UI_UX_Builder\UI_UX_Builder\learn\sources\21stdev\` (Windows junction, gitignored). **Licence: the source repo has none** (GitHub API `"license": null`, checked 2026-12-09) → read and measure only; never copy its code into the repo or a client project. Reusable rewrites live in `components/neutral/` (batch 1: pill-navbar, glass-menu, feature-accordion, stepper-form). The local copy dates from 2026-12-01 and has no `.git`; GitHub HEAD on 2026-12-09 was `6bc00df`.
 The manifest is inlined so `file://` works — no server needed.
 
 ## Measured baseline (327 files, 355k lines)

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stepper-form — demo</title>
+<link rel="stylesheet" href="../../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { margin: 0; min-height: 100vh; background: var(--bg-subtle); color: var(--text); font-family: "Inter", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; }
+  .page { padding: 40px 16px 96px; }
+  .hint { max-width: 480px; margin: 18px auto 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+  .hint code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
+  .tools { position: fixed; right: 16px; bottom: 16px; }
+  .tools button { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+  .tools button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="sf"><form class="sf-card" id="sf" novalidate aria-labelledby="sf-h"></form></div>
+  <p class="hint">Thử: để trống rồi bấm <b>Tiếp tục</b> (ô rung 1 lần + focus ô lỗi đầu tiên) · email <code>da-dung@example.com</code> báo đã được dùng · họ tên có chữ <code>lỗi</code> để xem lỗi từ máy chủ · mật khẩu <code>mậtkhẩuđẹp1</code> bị chấm “Trung bình” (bản gốc chấm nhầm “Khá”).</p>
+</div>
+<div class="tools"><button type="button" id="theme" aria-pressed="false">Giao diện tối</button></div>
+
+<script>
+/* ================= Logic thuần (giống hệt bản React) ================= */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Regex UNICODE: \p{Lu} nhận cả "Đ", "Ấ"; [^\p{L}\p{N}] không coi "à", "ẹ" là ký hiệu.
+// Bản gốc dùng [A-Z] và [^A-Za-z0-9] → "mậtkhẩuđẹp1" được 3 điểm (qua ngưỡng) dù không có chữ hoa hay ký hiệu.
+function checks(pw) {
+  return {
+    length: [...pw].length >= 8,
+    cases: /\p{Lu}/u.test(pw) && /\p{Ll}/u.test(pw),
+    number: /\p{N}/u.test(pw),
+    symbol: /[^\p{L}\p{N}]/u.test(pw),
+  };
+}
+function strength(pw) {                       // 0 = trống, 1–4
+  if (!pw) return 0;
+  const c = checks(pw);
+  let s = Math.max(1, Object.values(c).filter(Boolean).length);
+  if ([...pw].length >= 14 && s >= 3) s = 4;  // dài ≥ 14 ký tự bù cho việc thiếu 1 tiêu chí
+  if (!c.length) s = Math.min(s, 1);
+  return s;
+}
+const LEVELS = ["", "Yếu", "Trung bình", "Khá", "Mạnh"];
+const LEVEL_COLOR = ["", "var(--danger)", "var(--text-muted)", "var(--text)", "var(--success)"];
+function validateStep(step, v) {
+  const e = {};
+  if (step === 0) {
+    e.name = v.name.trim().length < 2 ? "Cho mình biết họ tên của bạn" : "";
+    e.email = !v.email.trim() ? "Cần email để gửi link xác nhận" : EMAIL_RE.test(v.email.trim()) ? "" : "Email chưa đúng dạng, ví dụ ten@example.com";
+  } else if (step === 1) {
+    e.password = !v.password ? "Đặt một mật khẩu" : strength(v.password) < 3 ? "Mật khẩu còn yếu: xem các mục bên dưới" : "";
+    e.confirm = !v.confirm ? "Nhập lại mật khẩu một lần nữa" : v.confirm !== v.password ? "Hai mật khẩu chưa khớp" : "";
+  } else {
+    e.role = v.role ? "" : "Chọn vai trò gần với bạn nhất";
+    e.terms = v.terms ? "" : "Cần đồng ý điều khoản để tiếp tục";
+  }
+  return e;
+}
+
+/* ================= Giả lập máy chủ ================= */
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function checkEmail(email) { await wait(700); return email.toLowerCase() === "da-dung@example.com" ? "Email này đã có tài khoản. Đăng nhập?" : ""; }
+async function submit(v) { await wait(1200); if (v.name.includes("lỗi")) throw new Error("Máy chủ đang bận, bạn thử lại sau ít phút."); }
+
+/* ================= Giao diện ================= */
+const STEPS = ["Tài khoản", "Bảo mật", "Hồ sơ"];
+const ROLES = ["Thiết kế", "Lập trình", "Quản lý", "Sinh viên", "Khác"];
+const form = document.getElementById("sf");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const v = { name: "", email: "", password: "", confirm: "", role: "", terms: false };
+let step = 0, dir = "fwd", touched = {}, taken = "", checking = false, sending = false, showPw = false;
+
+const TICK = (s = 12, w = 2.4) => '<svg width="' + s + '" height="' + s + '" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path pathLength="1" d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ALERT = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 3.8v3.6M7 9.6v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const ARROW = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3.5 9h11m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const BACK = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M14.5 9h-11m0 0 4-4m-4 4 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const EYE = (on) => '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M1.5 9S4.2 3.75 9 3.75 16.5 9 16.5 9 13.8 14.25 9 14.25 1.5 9 1.5 9Z" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="2.25" stroke="currentColor" stroke-width="1.5"/>' + (on ? '<path d="M3 15 15 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>' : "") + "</svg>";
+
+function field(k, label, i, type = "text", auto = "") {
+  const isPw = k === "password" || k === "confirm";
+  return '<div class="sf-f" data-k="' + k + '" style="--i:' + i + '">' +
+    '<input class="sf-in" id="sf-' + k + '" name="' + k + '" placeholder=" " type="' + (isPw ? (showPw ? "text" : "password") : type) + '"' +
+    (auto ? ' autocomplete="' + auto + '"' : "") + ' value="' + v[k].replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '">' +
+    '<label class="sf-lab" for="sf-' + k + '">' + label + "</label>" +
+    (k === "password" ? '<button type="button" class="sf-eye" aria-label="' + (showPw ? "Ẩn mật khẩu" : "Hiện mật khẩu") + '" aria-pressed="' + showPw + '">' + EYE(showPw) + "</button>" : "") +
+    '<span class="sf-slot"></span></div>';
+}
+
+function renderPane() {
+  let html = "";
+  if (step === 0) html = field("name", "Họ và tên", 0, "text", "name") + field("email", "Email công việc", 1, "email", "email");
+  if (step === 1) html =
+    '<div style="--i:0">' + field("password", "Mật khẩu", 0, "password", "new-password") +
+    '<div class="sf-meter" aria-hidden="true"><div class="sf-bars">' + [1, 2, 3, 4].map((n) => '<i style="--k:' + n + '"></i>').join("") + '</div><span class="sf-level"></span></div>' +
+    '<ul class="sf-rules" id="sf-rules">' +
+      [["length", "Từ 8 ký tự"], ["cases", "Có chữ hoa và thường"], ["number", "Có chữ số"], ["symbol", "Có ký hiệu (!@#…)"]]
+        .map(([k, t]) => '<li data-rule="' + k + '"><i>' + TICK(9, 2.6) + "</i>" + t + "</li>").join("") + "</ul></div>" +
+    field("confirm", "Nhập lại mật khẩu", 1, "password", "new-password");
+  if (step === 2) html =
+    '<fieldset class="sf-fs" style="--i:0"><legend class="sf-legend">Bạn làm công việc gì?</legend><div class="sf-roles">' +
+      ROLES.map((r) => '<label class="sf-role"><input type="radio" name="role" value="' + r + '"' + (v.role === r ? " checked" : "") + "><span>" + r + "</span></label>").join("") +
+    '</div><div class="sf-slot" data-for="role"></div></fieldset>' +
+    '<div style="--i:1"><label class="sf-check"><input type="checkbox" name="terms"' + (v.terms ? " checked" : "") + '><span class="sf-box" aria-hidden="true">' + TICK(12, 2.6) + "</span>" +
+    '<span>Tôi đồng ý với <a href="#terms">Điều khoản</a> và <a href="#privacy">Chính sách bảo mật</a>.</span></label><div class="sf-slot" data-for="terms"></div></div>';
+  return '<div class="sf-pane" data-dir="' + dir + '">' + html + "</div>";
+}
+
+function render() {
+  form.innerHTML =
+    '<div class="sf-top"><span>Bước ' + (step + 1) + "/3</span><span>Đã có tài khoản? <a href=\"#signin\">Đăng nhập</a></span></div>" +
+    '<h2 class="sf-h" id="sf-h">Tạo tài khoản</h2><p class="sf-sub">Ba bước ngắn, không cần thẻ thanh toán.</p>' +
+    '<ol class="sf-steps" aria-label="Tiến trình">' + STEPS.map((s, i) =>
+      '<li><span class="sf-step" data-state="' + (i < step ? "done" : i === step ? "now" : "next") + '"' + (i === step ? ' aria-current="step"' : "") + ">" +
+      '<span class="sf-dot">' + (i < step ? TICK(13) : i + 1) + '</span><span class="sf-step-label">' + s + "</span></span>" +
+      (i < 2 ? '<span class="sf-rail"' + (i < step ? " data-on" : "") + ' aria-hidden="true"><i></i></span>' : "") + "</li>").join("") + "</ol>" +
+    renderPane() +
+    '<p class="sf-err" role="alert" hidden></p>' +
+    '<div class="sf-nav">' + (step > 0 ? '<button type="button" class="sf-back" aria-label="Quay lại">' + BACK + "</button>" : "") +
+    '<button type="submit" class="sf-btn">' + (step < 2 ? "Tiếp tục" : "Tạo tài khoản") + ARROW + "</button></div>" +
+    '<span class="sf-sr" aria-live="polite" id="sf-live"></span>';
+  updateAll();
+}
+
+/* Cập nhật tại chỗ (không render lại cả pane → con trỏ không nhảy khi đang gõ) */
+function errsNow() { const e = validateStep(step, v); if (step === 0 && !e.email && taken) e.email = taken; return e; }
+function updateAll() {
+  const e = errsNow();
+  form.querySelectorAll(".sf-f").forEach((f) => {
+    const k = f.dataset.k, input = f.querySelector("input"), slot = f.querySelector(".sf-slot");
+    const err = touched[k] ? e[k] : "";
+    const good = touched[k] && !e[k] && v[k] && !(k === "email" && checking);
+    f.toggleAttribute("data-bad", !!err);
+    f.toggleAttribute("data-good", !!good && k !== "password");
+    input.setAttribute("aria-invalid", String(!!err));
+    if (err) input.setAttribute("aria-describedby", "sf-" + k + "-e"); else if (k === "password") input.setAttribute("aria-describedby", "sf-rules"); else input.removeAttribute("aria-describedby");
+    slot.innerHTML =
+      (k === "email" && checking ? '<span class="sf-spin" aria-hidden="true"></span>' : "") +
+      (good && k !== "password" ? '<span class="sf-tick" aria-hidden="true">' + TICK() + "</span>" : "") +
+      (err ? '<p class="sf-msg" id="sf-' + k + '-e">' + ALERT + err + "</p>" : "");
+  });
+  form.querySelectorAll(".sf-slot[data-for]").forEach((slot) => {
+    const k = slot.dataset.for, err = touched[k] ? e[k] : "";
+    slot.innerHTML = err ? '<p class="sf-msg" id="sf-' + k + '-e">' + ALERT + err + "</p>" : "";
+    if (k === "terms") { const box = form.querySelector(".sf-check"); box.toggleAttribute("data-bad", !!err); box.querySelector("input").setAttribute("aria-invalid", String(!!err)); }
+  });
+  const meter = form.querySelector(".sf-meter");
+  if (meter) {
+    const s = strength(v.password), c = checks(v.password);
+    meter.style.setProperty("--sf-c", LEVEL_COLOR[s] || "var(--text-muted)");
+    meter.querySelectorAll(".sf-bars i").forEach((b, n) => b.style.setProperty("--on", s > n ? 1 : 0));
+    meter.querySelector(".sf-level").textContent = LEVELS[s];
+    form.querySelectorAll(".sf-rules li").forEach((li) => li.toggleAttribute("data-ok", c[li.dataset.rule]));
+    form.querySelector(".sf-rules").setAttribute("aria-label", "Độ mạnh mật khẩu: " + (LEVELS[s] || "chưa nhập"));
+  }
+  const btn = form.querySelector(".sf-btn");
+  if (btn) btn.disabled = sending || (checking && step === 0);   // chỉ khoá khi đang kiểm tra email ở ĐÚNG bước có email
+}
+const say = (t) => { const l = document.getElementById("sf-live"); if (l) { l.textContent = ""; setTimeout(() => (l.textContent = t), 30); } };
+
+async function probeEmail() {
+  touched.email = true;
+  const e = v.email.trim();
+  if (!EMAIL_RE.test(e)) { updateAll(); return ""; }
+  checking = true; updateAll();
+  const msg = await checkEmail(e);
+  checking = false; taken = msg; updateAll();
+  return msg;
+}
+
+/* ================= Sự kiện ================= */
+form.addEventListener("input", (ev) => {
+  const t = ev.target;
+  if (!t.name) return;
+  v[t.name] = t.type === "checkbox" ? t.checked : t.value;
+  if (t.name === "email") taken = "";
+  if (t.type === "radio" || t.type === "checkbox") touched[t.name] = true;
+  form.querySelector(".sf-err").hidden = true;
+  updateAll();
+});
+form.addEventListener("focusout", (ev) => {
+  const n = ev.target.name;
+  // Bỏ qua ô vừa bị XOÁ khỏi DOM (lúc chuyển bước): Chrome vẫn bắn focusout cho nó.
+  // Không chặn thì ô email bị kiểm tra thêm lần nữa → khoá nút "Tiếp tục" ở bước 2 suốt 0.7s (lỗi đo được khi test).
+  if (!n || !ev.target.isConnected || ev.target.type === "radio" || ev.target.type === "checkbox") return;
+  if (n === "email") probeEmail(); else { touched[n] = true; updateAll(); }
+});
+form.addEventListener("click", (ev) => {
+  if (ev.target.closest(".sf-eye")) {
+    showPw = !showPw;
+    const eye = form.querySelector(".sf-eye");
+    form.querySelectorAll('input[name="password"], input[name="confirm"]').forEach((i) => (i.type = showPw ? "text" : "password"));
+    eye.setAttribute("aria-pressed", String(showPw)); eye.setAttribute("aria-label", showPw ? "Ẩn mật khẩu" : "Hiện mật khẩu"); eye.innerHTML = EYE(showPw);
+  }
+  if (ev.target.closest(".sf-back")) { dir = "back"; step = Math.max(0, step - 1); render(); say("Bước " + (step + 1) + " trên 3, " + STEPS[step]); }
+});
+form.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (sending) return;
+  let e = errsNow();
+  Object.keys(e).forEach((k) => (touched[k] = true));
+  if (step === 0 && !e.email) { const m = await probeEmail(); if (m) e = { ...e, email: m }; }
+  updateAll();
+  const bad = Object.keys(e).filter((k) => e[k]);
+  if (bad.length) {
+    // Rung 1 lần các ô lỗi (bỏ class + reflow để chạy lại được nhiều lần), focus ô lỗi đầu tiên, đọc lỗi cho trình đọc màn hình.
+    if (!reduced.matches) form.querySelectorAll(".sf-f[data-bad]").forEach((f) => { f.classList.remove("is-shake"); void f.offsetWidth; f.classList.add("is-shake"); });
+    const first = form.querySelector('[name="' + bad[0] + '"]');
+    first && first.focus();
+    say(bad.map((k) => e[k]).join(". "));
+    return;
+  }
+  if (step < 2) {
+    dir = "fwd"; step++; render(); say("Bước " + (step + 1) + " trên 3, " + STEPS[step]);
+    // Nhóm radio: focus vào mục ĐANG chọn (nếu có), không phải mục đầu.
+    (form.querySelector(".sf-pane input:checked") || form.querySelector(".sf-pane input"))?.focus();
+    return;
+  }
+  sending = true; updateAll();
+  const btn = form.querySelector(".sf-btn");
+  btn.setAttribute("aria-busy", "true"); btn.innerHTML = '<span class="sf-ring" aria-hidden="true"></span>Đang tạo tài khoản';
+  try {
+    await submit(v);
+    const first = v.name.trim().split(" ").pop();   // tên gọi tiếng Việt là chữ CUỐI ("Nguyễn Văn An" → "An")
+    form.innerHTML = '<div class="sf-done"><span class="sf-badge" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 16 16" fill="none"><path pathLength="1" d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+      '<h3 id="sf-h" tabindex="-1"></h3><p></p></div>';
+    // Dữ liệu người dùng nhập → textContent, KHÔNG nối vào innerHTML (tránh chèn mã HTML/JS).
+    form.querySelector("h3").textContent = "Chào " + first + "!";
+    form.querySelector(".sf-done p").textContent = "Đã gửi link xác nhận tới " + v.email.trim() + ".";
+    form.querySelector("h3").focus();
+  } catch (err) {
+    sending = false;
+    btn.removeAttribute("aria-busy"); btn.innerHTML = "Tạo tài khoản" + ARROW; updateAll();
+    const box = form.querySelector(".sf-err"); box.textContent = err.message; box.hidden = false;
+  }
+});
+
+render();
+
+document.getElementById("theme").addEventListener("click", (e) => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  e.currentTarget.setAttribute("aria-pressed", String(dark));
+  e.currentTarget.textContent = dark ? "Giao diện sáng" : "Giao diện tối";
+});
+</script>
+</body>
+</html>

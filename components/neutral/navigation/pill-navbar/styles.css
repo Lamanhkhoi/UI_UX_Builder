@@ -1,0 +1,220 @@
+/* pill-navbar — dùng chung cho demo.html và Component.jsx.
+   Màu: chỉ biến vai trò từ colors/neutral-ink/tokens.css (hoặc file token khác cùng tên).
+   Ý tưởng từ 21stdev/ink-pill-navbar (không license) — TỰ VIẾT LẠI, không phải code gốc. */
+
+.pn {
+  container-type: inline-size;           /* responsive theo bề rộng navbar, không theo viewport */
+  width: 100%;
+  font-family: "Inter", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  color: var(--text);
+}
+.pn-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 2px 4px -2px rgba(var(--shadow-color), .12),
+    0 16px 40px -18px rgba(var(--shadow-color), .35);
+  /* vào trang: 0.9s là animation DUY NHẤT dài hơn 250ms — chỉ chạy 1 lần lúc load */
+  animation: pn-in .9s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes pn-in { from { opacity: 0; transform: translateY(-12px) scale(.96); } }
+
+.pn-brand {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -.02em;
+  text-decoration: none;
+}
+.pn-brand:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+.pn-row { position: relative; }
+.pn-list { display: flex; margin: 0; padding: 0; list-style: none; }
+
+.pn-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 48px;                           /* >= 44px: đủ chuẩn vùng chạm */
+  padding: 0 18px;
+  border-radius: 999px;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  outline: none;
+}
+/* Vòng focus vẽ ở CẢ hai lớp: lớp thường (khi pill ở chỗ khác) và lớp mực (khi pill nằm đè lên).
+   Bản gốc chỉ vẽ ở lớp thường nên bị lớp mực che mất. */
+.pn-link:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.pn-ink [data-focus] > .pn-link { box-shadow: inset 0 0 0 2px var(--bg); }
+
+/* Lớp mực: bản sao đảo màu của cả hàng, chỉ lộ ra trong khung clip-path.
+   Nhờ vậy chữ đổi màu đúng tại mép pill, kể cả cắt ngang giữa một chữ cái. */
+.pn-ink {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--accent);
+  color: var(--on-accent);
+  clip-path: inset(0 50% 0 50% round 999px);
+  will-change: clip-path;
+}
+.pn-ink.is-pressed { animation: pn-press .5s cubic-bezier(.34, 1.56, .64, 1); transform-origin: 50% 50%; }
+@keyframes pn-press { 0% { transform: scaleY(.86); } 100% { transform: none; } }
+
+/* Chữ cuộn từng ký tự: mỗi chữ có 2 bản sao xếp dọc, hover thì đẩy lên 1 dòng.
+   Chiều cao dòng phải >= ascent + descent của font, nếu không bản sao bên cạnh lòi vào.
+   Đo thật (15px, font hệ thống): ascent 16px + descent 4px = 20px = 1.33em.
+   Bản gốc dùng 1.2em (18px) → đuôi chữ "p" của bản sao phía trên hiện thành gạch nhỏ.
+   1.5em (22.5px) đủ chỗ, kể cả "Ấ" có ascent 15px (cao hơn "A" 11px). */
+.pn-word { display: flex; overflow: hidden; height: 1.5em; line-height: 1.5em; }
+.pn-ch { display: block; transition: transform .55s cubic-bezier(.65, 0, .2, 1) calc(var(--c) * 16ms); }
+.pn-ch > span { display: block; }
+.pn-list > [data-hot] > .pn-link .pn-ch { transform: translateY(-100%); }
+
+.pn-dot {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.pn-cta {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  height: 48px;
+  padding: 0 8px 0 20px;
+  margin-left: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color .3s, transform .2s cubic-bezier(.22, 1, .36, 1);
+}
+/* Vệt mực nghiêng quét từ dưới lên khi hover */
+.pn-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: translateY(135%) rotate(-6deg) scale(1.25);
+  transition: transform .55s cubic-bezier(.65, 0, .2, 1);
+}
+.pn-cta:hover, .pn-cta:focus-visible { color: var(--on-accent); }
+.pn-cta:hover::before, .pn-cta:focus-visible::before { transform: none; }
+.pn-cta:active { transform: scale(.96); }
+.pn-cta:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pn-arrow {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  transition: transform .55s cubic-bezier(.65, 0, .2, 1);
+}
+.pn-cta:hover .pn-arrow, .pn-cta:focus-visible .pn-arrow { transform: rotate(-45deg); }
+.pn-arrow svg { width: 14px; height: 14px; }
+
+/* Nút menu + sheet: chỉ hiện khi hẹp. Pill là hiệu ứng hover — trên màn chạm không có hover,
+   nên ở mobile dùng danh sách dọc dễ bấm hơn là cố nhét 5 link vào 375px. */
+.pn-toggle {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pn-toggle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pn-burger { position: relative; width: 16px; height: 10px; }
+.pn-burger i { position: absolute; left: 0; right: 0; height: 2px; border-radius: 2px; background: currentColor; transition: transform .25s cubic-bezier(.65, 0, .35, 1); }
+.pn-burger i:first-child { top: 0; }
+.pn-burger i:last-child { bottom: 0; }
+.pn-toggle[aria-expanded="true"] .pn-burger i:first-child { transform: translateY(4px) rotate(45deg); }
+.pn-toggle[aria-expanded="true"] .pn-burger i:last-child { transform: translateY(-4px) rotate(-45deg); }
+
+.pn-sheet {
+  margin: 8px auto 0;
+  padding: 8px;
+  border-radius: 20px;
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--border), 0 16px 40px -18px rgba(var(--shadow-color), .35);
+  animation: pn-sheet .25s cubic-bezier(.22, 1, .36, 1);
+  transform-origin: top right;            /* mở ra từ phía nút bấm */
+}
+@keyframes pn-sheet { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+.pn-sheet[hidden] { display: none; }
+.pn-sheet ul { margin: 0; padding: 0; list-style: none; }
+.pn-sheet a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.pn-sheet a:hover { background: var(--bg-subtle); }
+.pn-sheet a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.pn-sheet a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+
+.pn-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+/* 640px: navbar đầy đủ đo được 598px rộng. Ngưỡng cũ 760px làm 768px (vùng chứa 736px) bị chuyển mobile dù còn đủ chỗ. */
+@container (max-width: 640px) {
+  .pn-bar { width: 100%; }
+  .pn-row, .pn-cta { display: none; }
+  .pn-toggle { display: inline-flex; }
+}
+@container (min-width: 641px) {
+  .pn-sheet { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-bar, .pn-sheet, .pn-ink.is-pressed { animation: none; }
+  .pn-ch, .pn-cta, .pn-cta::before, .pn-arrow, .pn-burger i { transition-duration: .01ms !important; transition-delay: 0s !important; }
+}

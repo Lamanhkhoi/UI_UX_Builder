@@ -1,0 +1,176 @@
+/* feature-accordion — dùng chung cho demo.html và Component.jsx.
+   Màu: biến vai trò từ colors/neutral-ink/tokens.css. Màu thẻ bên phải lấy từ dữ liệu (--fa-tone).
+   Ý tưởng từ 21stdev/dot-matrix-feature-accordion (không license) — TỰ VIẾT LẠI, bỏ lớp canvas chấm bi. */
+
+.fa {
+  container-type: inline-size;
+  width: 100%;
+  font-family: "Inter", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  color: var(--text);
+}
+.fa-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "card" "list";   /* mobile: thấy hình minh hoạ trước khi đọc danh sách */
+  gap: 28px;
+  max-width: 968px;
+  margin: 0 auto;
+}
+/* 720px: để viewport 768 (vùng chứa 736px sau padding 16px) đã có 2 cột. */
+@container (min-width: 720px) {
+  .fa-grid {
+    grid-template-columns: minmax(0, 352px) minmax(0, 1fr);
+    grid-template-areas: "head card" "list card";
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(40px, 8cqi, 78px);
+    row-gap: 32px;
+    align-items: start;
+  }
+}
+
+/* Tiêu đề trên, nút Tạm dừng dòng dưới. Bản đầu đặt cạnh nhau → cột 352px còn ~200px cho tiêu đề, bị bẻ 4 dòng. */
+.fa-head { grid-area: head; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 0 18px; }
+.fa-title { margin: 0; font-size: clamp(22px, 3.2cqi, 28px); line-height: 1.25; font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
+
+/* Nút tạm dừng: nội dung tự đổi mà không dừng được là vi phạm WCAG 2.2.2 — bản gốc thiếu. */
+.fa-pause {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.fa-pause:hover { background: var(--bg-subtle); }
+.fa-pause:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.fa-pause svg { width: 14px; height: 14px; }
+
+/* ---- danh sách ---- */
+.fa-list { grid-area: list; position: relative; }
+/* Panel xám chạy theo hàng đang mở. JS đặt translateY + height mỗi frame (đuổi theo kiểu hàm mũ, τ = 70ms). */
+.fa-panel {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 0;
+  z-index: 0;
+  border-radius: 18px;
+  background: var(--bg-subtle);
+  pointer-events: none;
+}
+.fa-bar {                                /* thời gian còn lại tới mục kế tiếp */
+  position: absolute;
+  top: -1px; left: 14px;
+  height: 3px;
+  width: 0;
+  max-width: calc(100% - 28px);
+  border-radius: 999px;
+  background: var(--accent);
+}
+.fa-row { position: relative; z-index: 1; }
+.fa-row::after {                         /* đường kẻ giữa các hàng, ẩn ở cạnh panel */
+  content: "";
+  position: absolute;
+  left: 18px; right: 18px; bottom: 0;
+  height: 1px;
+  background: var(--border);
+  transition: opacity .3s;
+}
+.fa-row[data-active]::after, .fa-row[data-before-active]::after { opacity: 0; }
+
+.fa-btn {
+  display: block;
+  width: 100%;
+  padding: 18px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fa-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.fa-name { display: block; font-size: 16px; line-height: 24px; color: var(--text-muted); transition: color .3s; }
+.fa-row[data-active] .fa-name { color: var(--text); font-weight: 600; }
+
+/* Mô tả mở bằng grid-rows 0fr → 1fr (360ms), chữ hiện mờ → rõ trễ 90ms để khung mở trước rồi chữ mới tới. */
+.fa-desc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .36s cubic-bezier(.3, .7, .2, 1); }
+.fa-row[data-active] .fa-desc { grid-template-rows: 1fr; }
+.fa-desc > span { min-height: 0; overflow: hidden; }
+.fa-desc p {
+  margin: 0;
+  padding-top: 10px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  opacity: 0;
+  filter: blur(4px);
+  transition: opacity .18s, filter .18s;   /* ra nhanh 180ms */
+}
+.fa-row[data-active] .fa-desc p { opacity: 1; filter: blur(0); transition: opacity .32s .09s, filter .32s .09s; }
+
+/* ---- thẻ minh hoạ ---- */
+.fa-card {
+  grid-area: card;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;                   /* mobile: thấp hơn hình vuông để danh sách không bị đẩy quá xa */
+  padding: 6%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--fa-tone, var(--bg-inverse));
+  transition: background-color .35s cubic-bezier(.45, 0, .55, 1);
+}
+@container (min-width: 720px) { .fa-card { aspect-ratio: 1; } }
+/* Lưới chấm nhẹ bằng CSS thay cho canvas của bản gốc: 0 JS, 0 rAF. */
+.fa-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, .22) 1.2px, transparent 1.6px);
+  background-size: 18px 18px;
+  -webkit-mask-image: radial-gradient(closest-side, transparent 55%, #000 100%);
+  mask-image: radial-gradient(closest-side, transparent 55%, #000 100%);
+}
+
+/* Snippet: RA hết (140ms) rồi mới VÀO (240ms) — không bao giờ 2 lớp chồng nhau. */
+.fa-snippet {
+  position: relative;
+  width: min(320px, 100%);
+  transition: opacity .24s cubic-bezier(.2, .7, .2, 1), filter .24s cubic-bezier(.2, .7, .2, 1), transform .24s cubic-bezier(.2, .7, .2, 1);
+}
+.fa-snippet.is-out { opacity: 0; filter: blur(8px); transform: translateY(4px) scale(.985); transition-duration: .14s; }
+
+/* Snippet giữ nền trắng chữ tối ở cả 2 theme vì nằm trên thẻ màu đậm/nhạt bất kỳ. */
+.fa-shell {
+  padding: 14px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  color: #18181B;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .12);
+}
+.fa-item { display: flex; align-items: center; gap: 12px; }
+.fa-disc { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 999px; background: #18181B; color: #FFFFFF; font-size: 13px; font-weight: 600; }
+.fa-item b { display: block; font-size: 15px; line-height: 20px; }
+.fa-item small { display: block; font-size: 13px; line-height: 18px; color: #52525B; }   /* 7.73:1 trên trắng */
+.fa-item em { margin-left: auto; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fa-meter { height: 6px; margin-top: 12px; border-radius: 999px; background: #E4E4E7; overflow: hidden; }
+.fa-meter i { display: block; height: 100%; width: 0; border-radius: inherit; background: #18181B; transition: width .9s .15s cubic-bezier(.2, .8, .2, 1); }
+.fa-chip { display: inline-block; margin-bottom: 10px; padding: 5px 12px; border-radius: 999px; background: #FFFFFF; color: #18181B; font-size: 13px; font-weight: 500; box-shadow: 0 4px 14px rgba(0, 0, 0, .10); animation: fa-pop .42s .18s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes fa-pop { from { opacity: 0; transform: translateY(6px) scale(.94); } }
+
+.fa-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fa-desc, .fa-desc p, .fa-card, .fa-snippet, .fa-meter i, .fa-row::after, .fa-name { transition: none !important; }
+  .fa-chip { animation: none; }
+}

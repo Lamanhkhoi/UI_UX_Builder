@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>glass-menu — demo</title>
+<link rel="stylesheet" href="../../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* Khung trang demo: có hình khối phía sau để thấy kính mờ (backdrop-filter) */
+  body { margin: 0; min-height: 140vh; background: var(--bg); color: var(--text);
+         font-family: "Inter", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; }
+  .hero { position: relative; overflow: hidden; padding: 120px 24px 80px; }
+  .blob { position: absolute; border-radius: 50%; background: var(--bg-inverse); opacity: .9; }
+  .b1 { width: 340px; height: 340px; left: 8%; top: 40px; }
+  .b2 { width: 220px; height: 220px; right: 12%; top: 10px; opacity: .55; }
+  .b3 { width: 160px; height: 160px; left: 46%; top: 220px; opacity: .3; }
+  .hero h1 { position: relative; max-width: 760px; margin: 0 auto; font-size: clamp(36px, 7vw, 76px);
+             line-height: 1.02; letter-spacing: -.03em; }
+  .hero p { position: relative; max-width: 760px; margin: 16px auto 0; color: var(--text-muted); line-height: 1.6; }
+  .tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; }
+  .tools button { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong);
+                  background: var(--bg); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+  .tools button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .gm-host { position: absolute; top: 0; left: 0; right: 0; }
+</style>
+</head>
+<body>
+<div class="gm-host">
+  <div class="gm gm-closed" id="menu" style="--gm-cols:3">
+    <div class="gm-slot">
+      <nav class="gm-card" aria-label="Điều hướng chính">
+        <div class="gm-head">
+          <a class="gm-logo" href="#home">
+            <svg class="gm-mark" viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M16.4 2.1v14.3H2.1A16 16 0 0 1 16.4 2.1Zm3.2 0a16 16 0 0 1 14.3 14.3H19.6V2.1ZM2.1 19.6h14.3v14.3A16 16 0 0 1 2.1 19.6Zm17.5 0h14.3a16 16 0 0 1-14.3 14.3V19.6Z"/></svg>
+            Lumen
+          </a>
+          <button class="gm-toggle" type="button" aria-expanded="false" aria-controls="gm-panel">
+            <span class="gm-word" aria-hidden="true"><span>Menu</span><span>Đóng</span></span>
+            <span class="gm-icon" aria-hidden="true"><i></i><i></i></span>
+            <span class="gm-sr">Mở menu</span>
+          </button>
+        </div>
+        <div class="gm-fold">
+          <div class="gm-fold-inner" id="gm-panel" inert>
+            <div class="gm-body" id="gm-body"></div>
+            <div class="gm-foot gm-reveal" style="--i:8">© 2026 Lumen Studio · Hà Nội</div>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  <h1>Bấm "Menu" để mở bảng điều hướng</h1>
+  <p>Panel mở bằng <code>grid-template-rows: 0fr → 1fr</code>, không cần JS đo chiều cao. Mở 0.36s, đóng 0.24s. Escape, bấm ra ngoài hoặc chọn một link đều đóng. Khi đang đóng, phím Tab không lọt vào các link ẩn (thuộc tính <code>inert</code>).</p>
+</header>
+
+<div class="tools"><button type="button" id="theme" aria-pressed="false">Giao diện tối</button></div>
+
+<script>
+/* ---------- Dữ liệu mẫu (trung tính) ---------- */
+const COLUMNS = [
+  { title: "Studio", links: [
+    { label: "Giới thiệu", href: "#about" }, { label: "Dự án", href: "#work", current: true },
+    { label: "Quy trình", href: "#process" }, { label: "Tuyển dụng", href: "#jobs" } ] },
+  { title: "Dịch vụ", links: [
+    { label: "Nhận diện thương hiệu", href: "#brand" }, { label: "Thiết kế website", href: "#web" },
+    { label: "Ấn phẩm in", href: "#print" } ] },
+  { title: "Kết nối", links: [
+    { label: "Email", href: "#email" }, { label: "LinkedIn", href: "#in" }, { label: "Behance", href: "#be" } ] },
+];
+const CTA = { label: "Bắt đầu dự án", href: "#start", note: "Phản hồi trong 1 ngày làm việc." };
+
+/* ---------- Dựng thân menu ---------- */
+const arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg>';
+let i = 0;
+document.getElementById("gm-body").innerHTML =
+  COLUMNS.map((col) =>
+    '<div class="gm-col"><h2 class="gm-col-title gm-reveal" style="--i:' + (i++) + '">' + col.title + '</h2><ul class="gm-list">' +
+    col.links.map((l) =>
+      '<li class="gm-reveal" style="--i:' + (i++) + '"><a class="gm-link" href="' + l.href + '"' + (l.current ? ' aria-current="page"' : "") + '>' +
+      '<span class="gm-roll"><span>' + l.label + '</span><span aria-hidden="true">' + l.label + "</span></span></a></li>").join("") +
+    "</ul></div>").join("") +
+  '<div class="gm-aside"><a class="gm-cta gm-reveal" style="--i:2" href="' + CTA.href + '"><span>' + CTA.label + '</span><span class="gm-arrow" aria-hidden="true">' + arrow + arrow + "</span></a>" +
+  '<p class="gm-note gm-reveal" style="--i:3">' + CTA.note + "</p></div>";
+
+/* ---------- Hành vi ---------- */
+const root = document.getElementById("menu");
+const card = root.querySelector(".gm-card");
+const toggle = root.querySelector(".gm-toggle");
+const panel = document.getElementById("gm-panel");
+const sr = root.querySelector(".gm-sr");
+
+function setOpen(open) {
+  root.classList.toggle("gm-open", open);
+  root.classList.toggle("gm-closed", !open);
+  toggle.setAttribute("aria-expanded", String(open));
+  sr.textContent = open ? "Đóng menu" : "Mở menu";
+  // inert: panel đang gập thì Tab không vào được, trình đọc màn hình bỏ qua.
+  panel.toggleAttribute("inert", !open);
+}
+toggle.addEventListener("click", () => setOpen(!root.classList.contains("gm-open")));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && root.classList.contains("gm-open")) { setOpen(false); toggle.focus(); }
+});
+document.addEventListener("pointerdown", (e) => {
+  if (root.classList.contains("gm-open") && !card.contains(e.target)) setOpen(false);
+});
+panel.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false); });
+
+/* ---------- Nút đổi giao diện (chỉ của trang demo) ---------- */
+document.getElementById("theme").addEventListener("click", (e) => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  e.currentTarget.setAttribute("aria-pressed", String(dark));
+  e.currentTarget.textContent = dark ? "Giao diện sáng" : "Giao diện tối";
+});
+</script>
+</body>
+</html>

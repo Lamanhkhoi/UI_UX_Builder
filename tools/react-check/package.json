@@ -1,0 +1,14 @@
+{
+  "name": "react-check",
+  "private": true,
+  "description": "Bundle 1 Component.jsx của thư viện + entry render nó (React 19 StrictMode) để chạy thử trong trình duyệt. Không phải dự án.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.24.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

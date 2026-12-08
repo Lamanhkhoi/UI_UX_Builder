@@ -186,6 +186,20 @@ api.like(id).catch(() => { setLiked(false); setCount(c => c - 1); toast.error('C
 Only skip this for irreversible or money-related actions (payment, delete
 account) where the user must see confirmation from the server first.
 
+## Patterns learned from component code (21stdev batch 1, measured)
+
+Runnable versions: `C:\UI_UX_Builder\UI_UX_Builder\components\neutral\` (pill-navbar, glass-menu, feature-accordion, stepper-form).
+
+- **Two-layer clip reveal.** Put an inverted copy of a row on top and clip it with `clip-path: inset(0 Rpx 0 Lpx round 999px)`; text flips colour exactly at the pill edge. Animate the two edges separately: leading edge 0.36s `easeOutCubic`, trailing edge 0.72s `easeInOutBack(1.3)` → the pill stretches and settles (measured overshoot 12.8-15.5px). Cache link boxes with `ResizeObserver` + `document.fonts.ready`; per frame only write the clip string.
+- **Follow a moving target with an exponential, not a transition.** `pos += (target - pos) * (1 - Math.exp(-dt / tau))`, tau = 70ms, re-read the target every frame, stop the rAF when settled. Measured: 120px gap -> 34px at 127ms -> 6.3px at 214ms -> 0 at 555ms while the target row itself was resizing.
+- **Out, then in.** When swapping content in one slot: fade old out 140ms, swap DOM, fade new in 240ms. Never two layers at once (no double exposure).
+- **Height to auto without JS:** `display:grid; grid-template-rows: 0fr -> 1fr` on a wrapper whose child has `min-height:0; overflow:hidden`. Delay `visibility:hidden` by the close duration so content stays visible while collapsing.
+- **Restart a CSS animation without remounting** (shake on every submit): alternate two identically defined keyframes (`is-shake` / `is-shake-b`). Changing React `key` to restart it remounts the input and kills focus mid-typing.
+- **Rolling text (two stacked copies, translateY -100%):** the clip box height must be >= font ascent + descent. At 15px system font that is 16 + 4 = 20px = 1.33em; 1.2em leaks the neighbour copy's descender. Use 1.5em. Disable the roll when the label may wrap (narrow screens), otherwise line 2 is clipped.
+- **One rAF loop writes the DOM directly** for timers/progress bars (no React re-render per frame); pause on hover, keyboard focus, `IntersectionObserver` off-screen, `document.hidden`.
+- **Auto-advancing content needs a visible Pause button** (WCAG 2.2.2) and a dwell long enough to read: ~18 words at 200-250 wpm = 4.3-5.4s -> 6000ms, not the 1850ms of showreel-style demos. Under reduced motion start paused.
+- Large panels may exceed the 250ms rule: a menu travelling ~330px used 0.36s open / 0.24s close (exit still faster).
+
 ## Speed & easing reference
 
 | Interaction | Duration | Easing |
@@ -223,3 +237,8 @@ Anything over 400 ms on a control the user directly triggered feels sluggish.
 - [ ] Error states shake once **and** show text; reduced-motion path checked.
 - [ ] Optimistic actions have a rollback path.
 - [ ] Re-tested at 375 / 768 / 1280 px and with reduced motion on.
+
+## Sources
+
+- Reel `facebook.com/reel/1708832020627603` (10 rules above).
+- `Kedhareswer/21stdev-my-components` (no licence: ideas only, code rewritten): `ink-pill-navbar`, `frosted-glass-menu`, `dot-matrix-feature-accordion`, `cascade-signup-form`. Note: `learn/notes/2026-12-09-21stdev-batch-1/` in the UI_UX_Builder repo.

@@ -16,6 +16,7 @@ design/cinematic-scroll-motion
 design/ui-visual-design
 design/ui-selection-and-scores
 design/ui-anti-slop
+design/ui-forms
 
 # KHÔNG export: design/motionsites-web-builder
 # Instruction/code của nó là MIT nhưng thư mục examples/ + media/ là © MotionSites

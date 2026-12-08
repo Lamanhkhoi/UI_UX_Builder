@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pill-navbar — demo</title>
+<link rel="stylesheet" href="../../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* Chỉ là khung trang demo, không thuộc component */
+  body { margin: 0; min-height: 100vh; background: var(--bg-subtle); color: var(--text);
+         font-family: "Inter", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; }
+  .stage { padding: 24px 16px 64px; }
+  .tools { display: flex; gap: 8px; justify-content: flex-end; max-width: 960px; margin: 0 auto 24px; }
+  .tools button { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong);
+                  background: var(--bg); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+  .tools button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .copy { max-width: 640px; margin: 72px auto 0; }
+  .copy h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 12px; }
+  .copy p { color: var(--text-muted); line-height: 1.6; margin: 0 0 8px; }
+  .copy code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="tools">
+    <button type="button" id="theme" aria-pressed="false">Giao diện tối</button>
+  </div>
+
+  <!-- Markup tối thiểu: JS bên dưới dựng 2 lớp danh sách từ data-items để không phải viết lặp -->
+  <nav class="pn" aria-label="Điều hướng chính" id="nav"></nav>
+
+  <main class="copy">
+    <h1>Thử rê chuột qua menu</h1>
+    <p>Pill chạy theo con trỏ. Mép phía trước lao nhanh (0.36s), mép phía sau đuổi theo chậm hơn (0.72s) và vượt nhẹ, nên pill <strong>giãn ra khi chạy và nảy nhẹ khi dừng</strong>.</p>
+    <p>Bấm <code>Tab</code> để đi bằng bàn phím: pill đi theo focus. Thu hẹp navbar dưới 640px để thấy bản mobile.</p>
+    <p>Dấu tiếng Việt: Giới thiệu · Ấn phẩm · Dự án · Liên hệ — không bị cắt khi chữ cuộn.</p>
+  </main>
+</div>
+
+<script>
+/* ---------- Dữ liệu mẫu (trung tính, không thuộc dự án nào) ---------- */
+const ITEMS = [
+  { label: "Trang chủ", href: "#home" },
+  { label: "Giới thiệu", href: "#about" },
+  { label: "Dự án", href: "#work" },
+  { label: "Ấn phẩm", href: "#journal" },
+];
+const CURRENT = 0;
+const CTA = { label: "Liên hệ", href: "#contact" };
+
+/* ---------- Easing (viết lại tương đương GSAP, không cần thư viện) ---------- */
+const ease = {
+  out3: (t) => 1 - Math.pow(1 - t, 3),                         // mép DẪN: lao ra rồi chậm dần
+  in3: (t) => t * t * t,                                       // lúc rời hàng: tăng tốc rồi biến mất
+  backOut: (c) => (t) => 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2),
+  backInOut: (s) => (t) => {                                   // mép SAU: ghì lại rồi vượt qua đích
+    const c = s * 1.525;
+    return t < 0.5
+      ? (Math.pow(2 * t, 2) * ((c + 1) * 2 * t - c)) / 2
+      : (Math.pow(2 * t - 2, 2) * ((c + 1) * (2 * t - 2) + c) + 2) / 2;
+  },
+};
+
+/* Mép nào ở phía đang đi tới thì DẪN (nhanh), mép kia ĐUỔI (chậm + vượt) → pill giãn khi chạy. */
+function edgeTimes(from, to) {
+  if (!from) return { left: 0.42, right: 0.42 };
+  return to.left > from.left ? { left: 0.72, right: 0.36 } : { left: 0.36, right: 0.72 };
+}
+const edgeEase = (d) => (d > 0.5 ? ease.backInOut(1.3) : ease.out3);
+
+/* Tween 1 thuộc tính bằng rAF. Lấy mốc thời gian từ frame ĐẦU TIÊN (bài học từ count-up:
+   dùng performance.now() lúc gọi có thể ra t âm). */
+function tween(state, key, to, dur, fn, onUpdate) {
+  cancelAnimationFrame(state.raf[key]);
+  const from = state[key];
+  let start = null;
+  const step = (now) => {
+    if (start === null) start = now;
+    const t = Math.min(1, (now - start) / (dur * 1000));
+    state[key] = from + (to - from) * fn(t);
+    onUpdate();
+    if (t < 1) state.raf[key] = requestAnimationFrame(step);
+  };
+  state.raf[key] = requestAnimationFrame(step);
+}
+
+/* ---------- Dựng markup ---------- */
+const nav = document.getElementById("nav");
+const word = (label) =>
+  '<span class="pn-word" aria-hidden="true">' +
+  Array.from(label.normalize("NFC")).map((ch, i) => {
+    const c = ch === " " ? "&nbsp;" : ch;
+    return '<span class="pn-ch" style="--c:' + i + '"><span>' + c + '</span><span>' + c + "</span></span>";
+  }).join("") + "</span>";
+const arrow = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8M7.5 3.5 11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+nav.innerHTML =
+  '<div class="pn-bar">' +
+    '<a class="pn-brand" href="#home">Lumen</a>' +
+    '<div class="pn-row">' +
+      '<ul class="pn-list">' + ITEMS.map((it, i) =>
+        '<li><a class="pn-link" href="' + it.href + '"' + (i === CURRENT ? ' aria-current="page"' : "") + ">" +
+        word(it.label) + '<span class="pn-sr">' + it.label + "</span>" +
+        (i === CURRENT ? '<span class="pn-dot" aria-hidden="true"></span>' : "") + "</a></li>").join("") +
+      "</ul>" +
+      '<div class="pn-ink" aria-hidden="true"><ul class="pn-list" role="presentation">' +
+        ITEMS.map((it) => '<li><span class="pn-link">' + word(it.label) + "</span></li>").join("") +
+      "</ul></div>" +
+    "</div>" +
+    '<a class="pn-cta" href="' + CTA.href + '">' + CTA.label + '<span class="pn-arrow" aria-hidden="true">' + arrow + "</span></a>" +
+    '<button class="pn-toggle" type="button" aria-expanded="false" aria-controls="pn-sheet">' +
+      '<span class="pn-burger" aria-hidden="true"><i></i><i></i></span>Menu</button>' +
+  "</div>" +
+  '<div class="pn-sheet" id="pn-sheet" hidden><ul>' +
+    ITEMS.concat([CTA]).map((it, i) => '<li><a href="' + it.href + '"' + (i === CURRENT ? ' aria-current="page"' : "") + ">" + it.label + "</a></li>").join("") +
+  "</ul></div>";
+
+/* ---------- Hành vi pill ---------- */
+const row = nav.querySelector(".pn-row");
+const ink = nav.querySelector(".pn-ink");
+const links = [...nav.querySelectorAll(".pn-row > .pn-list a")];
+const baseLis = [...nav.querySelectorAll(".pn-row > .pn-list > li")];
+const inkLis = [...ink.querySelectorAll("li")];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+let boxes = [], total = 0, last = null;
+const edge = { l: 0, r: 0, raf: {} };
+
+// Đo vị trí 1 lần (và khi resize / font tải xong). Lúc animate chỉ đọc số đã cache → không layout thrash.
+function measure() {
+  boxes = links.map((a) => ({ left: a.offsetLeft, width: a.offsetWidth }));
+  total = row.offsetWidth;
+}
+new ResizeObserver(measure).observe(row);
+document.fonts && document.fonts.ready.then(measure);
+measure();
+
+function paint() {
+  const a = Math.max(0, edge.l), b = Math.max(0, total - edge.r);
+  ink.style.clipPath = "inset(0px " + b.toFixed(2) + "px 0px " + a.toFixed(2) + "px round 999px)";
+}
+function setHot(i) {
+  baseLis.forEach((li, k) => li.toggleAttribute("data-hot", k === i));
+  inkLis.forEach((li, k) => li.toggleAttribute("data-hot", k === i));
+}
+function moveTo(i) {
+  const to = boxes[i];
+  if (!to) return;
+  setHot(i);
+  const from = last;
+  if (!from) edge.l = edge.r = to.left + to.width / 2;     // đi từ ngoài vào: bung ra từ tâm mục
+  if (reduced.matches) {
+    edge.l = to.left; edge.r = to.left + to.width; paint();
+  } else {
+    const t = edgeTimes(from, to);
+    tween(edge, "l", to.left, t.left, from ? edgeEase(t.left) : ease.backOut(1.6), paint);
+    tween(edge, "r", to.left + to.width, t.right, from ? edgeEase(t.right) : ease.backOut(1.6), paint);
+  }
+  last = to;
+}
+function leave() {
+  setHot(-1);
+  const to = last;
+  last = null;
+  if (!to) return;
+  const mid = to.left + to.width / 2;                      // rời hàng: co về tâm mục cuối
+  if (reduced.matches) { edge.l = edge.r = mid; paint(); return; }
+  tween(edge, "l", mid, 0.4, ease.in3, paint);
+  tween(edge, "r", mid, 0.4, ease.in3, paint);
+}
+
+links.forEach((a, i) => {
+  a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") moveTo(i); });
+  a.addEventListener("focus", () => { inkLis[i].setAttribute("data-focus", ""); moveTo(i); });
+  a.addEventListener("blur", (e) => {
+    inkLis[i].removeAttribute("data-focus");
+    // Tab sang link kế bên: KHÔNG co pill về tâm (bản gốc co rồi bung lại → giật).
+    if (!links.includes(e.relatedTarget)) leave();
+  });
+  a.addEventListener("pointerdown", () => {
+    if (reduced.matches) return;
+    ink.classList.remove("is-pressed"); void ink.offsetWidth; ink.classList.add("is-pressed");
+  });
+});
+row.addEventListener("pointerleave", (e) => {
+  if (e.pointerType !== "mouse") return;
+  const f = document.activeElement;
+  // Nếu đang focus bằng bàn phím trên 1 link thì pill quay về link đó thay vì biến mất.
+  if (links.includes(f) && f.matches(":focus-visible")) moveTo(links.indexOf(f)); else leave();
+});
+
+/* ---------- Mobile sheet ---------- */
+const toggle = nav.querySelector(".pn-toggle");
+const sheet = nav.querySelector(".pn-sheet");
+function setOpen(open) {
+  toggle.setAttribute("aria-expanded", String(open));
+  sheet.hidden = !open;
+}
+toggle.addEventListener("click", () => setOpen(sheet.hidden));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !sheet.hidden) { setOpen(false); toggle.focus(); }
+});
+
+/* ---------- Nút đổi giao diện (chỉ của trang demo) ---------- */
+document.getElementById("theme").addEventListener("click", (e) => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  e.currentTarget.setAttribute("aria-pressed", String(dark));
+  e.currentTarget.textContent = dark ? "Giao diện sáng" : "Giao diện tối";
+});
+</script>
+</body>
+</html>
