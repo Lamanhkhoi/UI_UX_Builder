@@ -12,9 +12,19 @@ sources/  (gitignored) repo code của nguồn, clone về chỉ để đọc
 ## Code đi kèm mỗi bài học
 
 - Ý nào viết được thành code (motion, layout, component, cách dùng màu) thì note **phải có `demo.html` chạy được**: mở bằng double-click, không cần build, có comment tiếng Việt giải thích các con số.
-- Nguồn có sẵn code (GitHub, CodePen): clone vào `sources/` để đọc. Chỉ copy vào note nếu license cho phép (MIT, Apache, BSD, ISC) và phải ghi nguồn. Không có license thì chỉ đọc, tự viết lại.
+- Nguồn có sẵn code (GitHub, CodePen): clone vào `sources/` để đọc. Chỉ copy vào note nếu license cho phép (MIT, Apache, BSD, ISC) và phải ghi nguồn + commit hash. Không có license thì chỉ đọc, **tự viết lại**, ghi `ý tưởng từ <nguồn>/<slug>, tự viết lại`. Kho lớn nằm sẵn trên máy (vài trăm MB) thì link junction vào `sources/<tên>`, không copy.
 - Nguồn không có code (video, reel, bài viết): AI tự dựng lại từ những gì thấy trong nguồn, ghi rõ "tự dựng lại, không phải code gốc".
 - Demo dùng lại được thì copy sang `animations/` hoặc `components/`.
+
+## Component dùng lại được
+
+`components/<style>/<loại>/<tên>/` gồm **5 file**: `demo.html` + `Component.jsx` + `styles.css` (một file CSS dùng chung cho cả hai) + `README.md` + `preview.png` (< 300 KB).
+
+- Bài học chưa gắn khách → style `neutral`, màu **chỉ** qua biến vai trò của `colors/neutral-ink/tokens.css` (có light + `[data-theme=dark]`), không hard-code hex.
+- README ghi `Dùng ở: chưa dùng (bài học)`.
+- Bỏ trang trí nặng (GSAP, canvas, three.js, nhân vật) nếu không rút ra được nguyên tắc gì.
+- Nhiều component từ một nguồn → **chia đợt ~4 cái**, đưa Khôi xem demo hết đợt rồi mới làm tiếp.
+- Kiểm bằng tool: `node tools/react-check/build.mjs entries/<tên>.jsx` (React 19 StrictMode, `window.__errs` phải `[]`); hover test bằng chuột thật qua CDP `Input.dispatchMouseEvent`; gõ `<img src=x onerror=…>` vào input phải không chạy.
 
 ## Quy trình
 
@@ -37,7 +47,13 @@ Không tạo mỗi video một skill. Kiến thức được gộp vào skill th
 |---|---|
 | Micro-interaction, transition | `ui-motion-craft` |
 | Motion theo scroll, drag | `cinematic-scroll-motion` |
-| Typography, layout & spacing, màu, accessibility, UX pattern | `ui-<chủ-đề>`, tạo khi có nội dung thật đầu tiên |
+| Form, validation, tiếng Việt | `ui-forms` |
+| Màu, layout, typography, visual rules | `ui-visual-design` |
+| Picker, filter, score panel | `ui-selection-and-scores` |
+| Bỏ "AI slop", audit + 9 pass | `ui-anti-slop` |
+| Kho tham khảo component | `design-reference-corpus` |
+
+Nguyên tắc: **patch skill theo chủ đề có sẵn trước**; chỉ tạo `ui-<chủ-đề>` mới khi không có skill nào hợp. Không tạo mỗi nguồn một skill.
 
 ## Đã học
 

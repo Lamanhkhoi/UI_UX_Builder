@@ -60,7 +60,7 @@ Each note is a **folder**, not a lone `.md`: `README.md` (from `learn/_TEMPLATE.
 - Folder `components/<style>/<type>/<name>/`: `demo.html` + `Component.jsx` + ONE shared `styles.css` + `README.md` + `preview.png` (< 300 KB). No client tie -> style `neutral`, colours only via role variables from `colors/neutral-ink/tokens.css` (light + `[data-theme=dark]`).
 - Drop heavy decoration (GSAP, canvas, three.js, mascots) unless it carries a principle worth learning.
 - Many components from one source -> batches of ~4; after each batch hand Khoi the demos and wait before the next.
-- Verify: all states (default/hover/focus/active/disabled, + loading/empty/error with data), keyboard, reduced motion, 375/768/1280 no horizontal overflow; breakpoints set from a measured width (navbar 598px -> 640px), never guessed; `Component.jsx` through `tools/react-check` (React 19 StrictMode, `window.__errs` must be `[]`, hover via CDP `Input.dispatchMouseEvent`); type `<img src=x onerror=...>` into inputs -> must not execute. Forms in Vietnamese -> load `ui-forms`.
+- Verify: all states (default/hover/focus/active/disabled, + loading/empty/error with data), keyboard, reduced motion, 375/768/1280 no horizontal overflow; breakpoints set from a measured width (navbar 598px -> 640px), never guessed; `Component.jsx` through `tools/react-check` (React 19 StrictMode, `window.__errs` must be `[]`, hover via CDP `Input.dispatchMouseEvent`); type `<img src=x onerror=...>` into inputs -> must not execute. Forms in Vietnamese -> load `ui-forms`: password rules must be Unicode (`/\p{Lu}/u`, `/\p{Ll}/u`, `/\p{N}/u`), ASCII `[A-Z]` misses "Đ" and counts "ẹ" as a symbol, so `mậtkhẩuđẹp1` wrongly passes.
 - Sample data uses `@example.com` emails; the export privacy scan flags real-looking addresses.
 - Large local corpora without licence -> junction into `learn/sources/<name>` (gitignored), read only, rewrite.
 
@@ -102,7 +102,7 @@ Topic skills (one per topic, grow over time): motion -> `ui-motion-craft` (micro
 3. Stage the explicit paths you touched (never `git add -A`; see `ui-ux-builder-toolbox`), commit locally, never push. Give Khoi title + description for GitKraken.
 3b. When the protocol itself changes (new rule from Khoi), update all four copies together: this SKILL.md, `learn/SESSION_RULE.md` (the paste-into-other-sessions block), `learn/_TEMPLATE.md` / `learn/README.md`, and one Hindsight retain. A rule changed in only one place drifts and other sessions follow the stale copy.
 4. Delete temp files in `$TMPDIR/<slug>/`.
-5. Report to Khoi: learned (bullets), saved where (paths, skill names), not verified, suggested use in current projects.
+5. Report to Khoi: learned (bullets), saved where (paths, skill names), **errors found and fixed during verification**, what is not verified, suggested use in current projects (suggestion only — do not apply it during a learning run).
 
 ## Pitfalls
 
