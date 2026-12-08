@@ -10,6 +10,7 @@ Script dùng chung cho mọi dự án. Chạy từ thư mục gốc của repo.
 | [export-skills.sh](export-skills.sh) | Copy skill UI/UX từ Hermes sang `skills/`, quét dữ liệu nhạy cảm, tạo `INDEX.md` | `bash tools/export-skills.sh --check` |
 | [react-check/](react-check/) | Bundle `Component.jsx` thật + render React 19 StrictMode, mở bằng `file://`, lỗi ghi vào `window.__errs` | `cd tools/react-check && node build.mjs entries/pill-navbar.jsx` |
 | [a11y-check/](a11y-check/) | Chạy **mọi** `demo.html` + `gallery.html`: lỗi console, tràn ngang 375/768/1280, axe-core (WCAG 2.1 AA, chỉ serious/critical). Dùng Chrome/Edge có sẵn (không tải Chromium). | `cd tools/a11y-check && npm run verify` · `npm run verify -- --only dialog` |
+| ↳ `verify-browsers.mjs` | Như trên nhưng chạy **Firefox + WebKit** qua Playwright. Cần 1 lần: `npm i playwright` + `npx playwright install firefox webkit`. Tự dựng HTTP server nội bộ vì **WebKit chặn CSS qua `file://`** (CORS). | `npm run verify:browsers` · `npm run verify:firefox` · `npm run verify:webkit` |
 
 ## Ghi chú Windows (Git Bash)
 

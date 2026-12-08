@@ -1,7 +1,7 @@
 ---
 name: ui-component-library
 description: "Use when building or theming a reusable component set."
-version: 1.4.0
+version: 1.5.0
 author: hermes-uiuxbuilder
 license: MIT
 platforms: [linux, macos, windows]
@@ -295,6 +295,17 @@ không nền trên hero có blob tối, chữ trắng trên `hsl(h 34% 42%)` ở
   property không thấy gì, ảnh chụp mới thấy hai menu chồng nhau. Luôn thêm
   `.x[hidden] { display: none }` và kiểm bằng `el.checkVisibility()` (kiểm cả
   display/visibility), đừng đọc `el.hidden`.
+- **Overlay absolute bị cắt khi có `overflow: hidden` ở tổ tiên.** Thêm chế độ `portal`:
+  `createPortal` + `position: fixed` + toạ độ tính từ `getBoundingClientRect`, kẹp viewport 8px,
+  lật hướng khi thiếu chỗ. Nhớ reset `inset` của chế độ absolute, nếu không menu lệch đúng
+  bằng chiều cao trigger.
+- **Đóng popup ở mọi `scroll` là bug tự gây.** `focus()` vào item đầu làm container
+  `overflow: hidden` tự cuộn để lộ item → `scroll` → menu đóng ngay khi vừa mở. Triệu chứng:
+  menu trong khung `overflow` **không bao giờ mở**. Với popup absolute (nằm trong anchor) cuộn
+  không làm nó trôi → đừng đóng; chỉ popup `fixed` mới cần tính lại toạ độ.
+- **WebKit chặn CSS qua `file://`** ("Cross origin requests are only supported for HTTP").
+  Muốn test Firefox/WebKit (Playwright) phải phục vụ qua HTTP — script `verify-browsers.mjs`
+  dựng server nội bộ, đừng dùng `file://`.
 - **Copying the shadcn `asChild` API into a non-Radix codebase.** Without
   `Slot`, use an `as` / `render` prop; keep `type="button"` as the default so a
   button inside a form doesn't submit it.
