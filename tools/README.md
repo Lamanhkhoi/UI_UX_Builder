@@ -5,6 +5,7 @@ Script dùng chung cho mọi dự án. Chạy từ thư mục gốc của repo.
 | Script | Làm gì | Ví dụ |
 |---|---|---|
 | [contrast.py](contrast.py) | Đo contrast WCAG, báo AA/AAA | `python tools/contrast.py "#30D848" "#FFFFFF"` · `python tools/contrast.py --table "#0A2338" "#30D848" "#FFFFFF"` |
+| [palette-check.py](palette-check.py) | HSB brightness/saturation + chênh sáng container/nền (12% dark · 7% light) + contrast | `python tools/palette-check.py --pair "#141515" "#0B0D10"` · `python tools/palette-check.py "#0B0D10" "#F7F3E6"` |
 | [screenshot.sh](screenshot.sh) | Chụp file HTML hoặc URL bằng Chrome/Edge headless | `bash tools/screenshot.sh demo.html out.png 375 812` |
 | [export-skills.sh](export-skills.sh) | Copy skill UI/UX từ Hermes sang `skills/`, quét dữ liệu nhạy cảm, tạo `INDEX.md` | `bash tools/export-skills.sh --check` |
 

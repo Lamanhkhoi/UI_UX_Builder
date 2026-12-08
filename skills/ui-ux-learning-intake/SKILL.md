@@ -36,7 +36,7 @@ Also load `ui-ux-builder-toolbox` (repo layout, privacy, export rules).
 | PDF / DOCX / PPTX / XLSX | `read_file` (auto-extracts). Scanned PDF -> `pdf` skill OCR |
 | Web page | `web_extract`; login/403/paywall -> `blocked-page-recovery` |
 | YouTube | `youtube-content` skill (transcript) |
-| Facebook reel / other video | `yt-dlp` to `$TMPDIR/<slug>/`, `whisper-ctranslate2` (CPU, int8) for voice, `ffmpeg` frames -> contact sheet -> `vision_analyze` for on-screen text and demos |
+| Facebook reel / other video | `yt-dlp` download, `whisper-ctranslate2` for voice, `ffmpeg` frames, `vision_analyze` + `region` for on-screen numbers — exact commands and failure modes in `references/media-extraction.md` |
 | Facebook `/share/...` links | Usually HTTP 422 login wall. Needs `browser_exec local=true` with Edge fully closed (ask Khoi first) |
 | Image / slide photo | `vision_analyze`, crop with `region` for small text |
 
@@ -79,6 +79,7 @@ Topic skills (one per topic, grow over time): motion -> `ui-motion-craft` (micro
 ## Pitfalls
 
 - Summarising from title/caption only. Read or transcribe the whole thing; reels often put the real tips in on-screen text, not voice.
+- Reading a parameter off a downscaled contact sheet. Sheets are for layout; take one full-resolution frame and pass `vision_analyze(region=[...])` for the band with the numbers, then re-read the value on the zoom before writing it into a skill. A misread `0.95`/`0.96` or `+40`/`+60 ms` becomes a rule that later work obeys.
 - Creating one skill per video -> dozens of tiny overlapping skills. Merge into topic skills.
 - Copying a stat or rule from a creator as fact. Verify or tag `chưa kiểm chứng`.
 - Committing source files with copyright while repo is public.

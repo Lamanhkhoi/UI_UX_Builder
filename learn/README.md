@@ -37,5 +37,6 @@ Không tạo mỗi video một skill. Kiến thức được gộp vào skill th
 |---|---|---|
 | Reel Facebook về micro-interaction (10 tips motion) | 2026-12-08 | skill `ui-motion-craft` |
 | [MotionSites: claude-skill + street-drop + motionsites.ai](done/2026-12-08-motionsites-street-drop.md) | 2026-12-08 | skill `cinematic-scroll-motion`, style `cinematic-video-hero`, color `vhs-cream-ink`, animation `wrap-around-drag-wall` |
+| [Visual design rules (Hobday) + Practical UI (Dannaway)](done/2026-12-08-visual-design-rules.md) | 2026-12-08 | skill `ui-visual-design`, tool `tools/palette-check.py` |
 
 > Tài liệu có bản quyền (sách, khóa học trả phí): khi repo còn public, chỉ để note tự viết, không để file gốc.
