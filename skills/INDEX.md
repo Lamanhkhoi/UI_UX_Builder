@@ -20,3 +20,5 @@
 | [ui-ux-learning-intake](ui-ux-learning-intake/SKILL.md) | Use when Khoi gives UI/UX material to learn from. | 1.0.0 |
 | [ui-ux-psychology](ui-ux-psychology/SKILL.md) | Use when judging usability or running user tests. | 1.0.0 |
 | [ui-visual-design](ui-visual-design/SKILL.md) | Use when laying out or styling any interface. | 1.0.0 |
+| [ux-heuristics](ux-heuristics/SKILL.md) | Use when reviewing UI against usability heuristics. | 1.0.0 |
+| [ux-research](ux-research/SKILL.md) | Use when planning user research or interviews. | 1.0.0 |

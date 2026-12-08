@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>heuristic review — công cụ chấm 10 heuristic</title>
+<!--
+  Tự dựng lại từ NN/G: "10 Usability Heuristics" + "How to Conduct a Heuristic Evaluation".
+  Không copy bảng/hình của NN/G. Đây là công cụ để CHẤM, không phải bài giảng.
+
+  Cách dùng (theo đúng quy trình NN/G):
+  1. Thu hẹp phạm vi: 1 task, 1 màn hình, 1 thiết bị — điền ở phần đầu.
+  2. Đi qua task MỘT lần để học hệ thống, KHÔNG chấm.
+  3. Đi lần hai: mỗi vấn đề ghi vào heuristic tương ứng + severity 0–4.
+  4. Xuất markdown để gộp với người khác (mỗi người chấm độc lập trước).
+-->
+<link rel="stylesheet" href="../../../colors/neutral-ink/tokens.css">
+<link rel="stylesheet" href="../../../components/neutral/form/field/styles.css">
+<link rel="stylesheet" href="../../../components/neutral/action/button/styles.css">
+<link rel="stylesheet" href="../../../components/neutral/feedback/alert/styles.css">
+<style>
+  body { margin: 0; padding: 28px 18px 160px; background: var(--bg); color: var(--text);
+         font-family: Inter, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; line-height: 1.55; }
+  .page { max-width: 900px; margin: 0 auto; display: grid; gap: 22px; }
+  h1 { font-size: 20px; margin: 0; }
+  .lead { margin: 0; font-size: 13.5px; color: var(--text-muted); max-width: 76ch; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--bg-subtle); padding: 1px 5px; border-radius: 4px; }
+
+  .meta { border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 12px; }
+  .meta .grid { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); }
+  @media (min-width: 700px) { .meta .grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+
+  .hlist { display: grid; gap: 10px; }
+  .hcard { border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: grid; gap: 10px; }
+  .hcard__head { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  .hcard__title { font-size: 13.5px; font-weight: 600; margin: 0; }
+  .hcard__num { display: inline-grid; place-items: center; inline-size: 22px; block-size: 22px; border-radius: 6px;
+                background: var(--bg-subtle); color: var(--text-muted); font-size: 11.5px; margin-inline-end: 6px; }
+  .hcard__hint { font-size: 12px; color: var(--text-muted); margin: 2px 0 0; }
+  .hcard__body { display: grid; gap: 10px; grid-template-columns: minmax(0,1fr); }
+  @media (min-width: 760px) { .hcard__body { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); } }
+  .severity { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .severity label { font-size: 12px; display: inline-flex; gap: 4px; align-items: center; cursor: pointer;
+                    border: 1px solid var(--border); border-radius: 999px; padding: 3px 9px; }
+  .severity input { margin: 0; accent-color: var(--accent); }
+  .severity label:has(input:checked) { border-color: var(--border-strong); background: var(--bg-subtle); font-weight: 600; }
+  .severity label[data-s="4"]:has(input:checked) { border-color: var(--danger); color: var(--danger); }
+
+  textarea.ui-field__control { min-block-size: 54px; font-size: 13px; }
+
+  .summary { position: sticky; bottom: 8px; z-index: 5; border: 1px solid var(--border-strong); border-radius: 12px;
+             background: var(--bg); padding: 12px 14px; box-shadow: 0 10px 24px -12px rgba(var(--shadow-color), .3);
+             display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .summary .nums { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-muted); }
+  .summary .nums b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .summary .nums .bad { color: var(--danger); }
+  pre#md { margin: 0; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-subtle);
+           overflow: auto; font-size: 12px; line-height: 1.5; max-block-size: 420px; }
+  .out { display: grid; gap: 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .sr-only { position: absolute; inline-size: 1px; block-size: 1px; padding: 0; margin: -1px;
+             overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header style="display:grid;gap:6px">
+    <h1>Heuristic review — 10 mục, chấm severity</h1>
+    <p class="lead">Theo quy trình NN/G: thu hẹp phạm vi → đi task một lần để học → đi lần hai mới chấm → mỗi người chấm <b>độc lập</b> rồi mới gộp.
+      Vi phạm một heuristic <b>không đồng nghĩa phải sửa</b>: hamburger menu vi phạm #6 nhưng trên mobile là đánh đổi cần thiết.</p>
+  </header>
+
+  <section class="meta" aria-labelledby="meta-h">
+    <h2 id="meta-h" style="font-size:13px;margin:0;color:var(--text-muted)">Phạm vi (thu hẹp càng kỹ càng dễ chấm)</h2>
+    <div class="grid">
+      <div class="ui-field">
+        <label class="ui-field__label" for="f-product">Sản phẩm / màn hình</label>
+        <input class="ui-field__control" id="f-product" placeholder="Green Bowl — trang Công thức" />
+      </div>
+      <div class="ui-field">
+        <label class="ui-field__label" for="f-task">Task đang chấm</label>
+        <input class="ui-field__control" id="f-task" placeholder="Tìm và lưu một công thức" />
+      </div>
+      <div class="ui-field">
+        <label class="ui-field__label" for="f-user">Nhóm người dùng</label>
+        <input class="ui-field__control" id="f-user" placeholder="Sinh viên nấu ăn lần đầu" />
+      </div>
+      <div class="ui-field">
+        <label class="ui-field__label" for="f-device">Thiết bị</label>
+        <input class="ui-field__control" id="f-device" placeholder="Mobile 375px" />
+      </div>
+    </div>
+  </section>
+
+  <section class="hlist" id="hlist" aria-label="10 heuristic"></section>
+
+  <div class="summary">
+    <div class="nums" id="nums">
+      <span>Tổng issue: <b id="n-total">0</b></span>
+      <span>Nghiêm trọng (3–4): <b class="bad" id="n-severe">0</b></span>
+      <span>Điểm nặng nhất: <b id="n-max">—</b></span>
+    </div>
+    <div class="row">
+      <button class="ui-btn" data-variant="default" data-size="sm" id="btn-md">Xuất markdown</button>
+      <button class="ui-btn" data-variant="ghost" data-size="sm" id="btn-reset">Xoá hết</button>
+    </div>
+  </div>
+
+  <section class="out" id="out" hidden aria-labelledby="md-h">
+    <h2 id="md-h" style="font-size:13px;margin:0;color:var(--text-muted)">Markdown (copy để gộp với người khác)</h2>
+    <pre id="md"></pre>
+  </section>
+
+  <div class="ui-alert" data-variant="info" role="note" style="margin:0">
+    <strong class="ui-alert__title">Nhắc</strong>
+    <p class="ui-alert__desc">Heuristic evaluation <b>không thay</b> người dùng thật. Nó rẻ, làm sớm được, và là cách luyện phản xạ — nhưng nếu chỉ làm được một việc với hệ thống đang có thì NN/G khuyên <b>qualitative think-aloud usability testing</b>.</p>
+  </div>
+</div>
+
+<script>
+  /* 10 heuristic: tên + câu hỏi kiểm (viết lại, không copy nguyên văn NN/G) */
+  const HEURISTICS = [
+    { n: 1, name: "Hiển thị trạng thái hệ thống", q: "Sau mỗi thao tác, người dùng có biết chuyện gì đang xảy ra trong bao lâu?" },
+    { n: 2, name: "Khớp với thế giới thực", q: "Có từ nào là jargon nội bộ, phải tra mới hiểu?" },
+    { n: 3, name: "Người dùng kiểm soát & tự do", q: "Undo/Cancel ở đâu? Thoát giữa luồng có dễ?" },
+    { n: 4, name: "Nhất quán & theo chuẩn", q: "Cùng một hành động có đang dùng 2 tên/2 kiểu khác nhau?" },
+    { n: 5, name: "Ngăn lỗi trước khi xảy ra", q: "Có ràng buộc/default nào chặn lỗi, hay chỉ báo lỗi sau khi bấm?" },
+    { n: 6, name: "Nhận ra thay vì phải nhớ", q: "Thông tin cần dùng có hiện ra, hay bắt người dùng nhớ từ màn trước?" },
+    { n: 7, name: "Linh hoạt & hiệu quả", q: "Người quen có đường tắt? Người mới có luồng rõ?" },
+    { n: 8, name: "Thẩm mỹ & tối giản", q: "Chi tiết nào có thể bỏ mà không mất thông tin?" },
+    { n: 9, name: "Lỗi: nhận ra, chẩn đoán, phục hồi", q: "Thông báo lỗi nói đúng chỗ sai và gợi cách sửa, hay chỉ 'không hợp lệ'?" },
+    { n: 10, name: "Trợ giúp & tài liệu", q: "Có phải mở trang khác mới dùng được?" },
+  ];
+
+  const SEVERITY = [
+    { v: 0, label: "Không" },
+    { v: 1, label: "Nhỏ" },
+    { v: 2, label: "Vừa" },
+    { v: 3, label: "Lớn" },
+    { v: 4, label: "Nghiêm trọng" },
+  ];
+
+  const KEY = "uiux-heuristic-review-v1";
+  const listEl = document.getElementById("hlist");
+
+  function build() {
+    listEl.innerHTML = HEURISTICS.map((h) => `
+      <div class="hcard" data-n="${h.n}">
+        <div class="hcard__head">
+          <div>
+            <h3 class="hcard__title"><span class="hcard__num">${h.n}</span>${h.name}</h3>
+            <p class="hcard__hint">${h.q}</p>
+          </div>
+          <div class="severity" role="radiogroup" aria-label="Mức độ — heuristic ${h.n}">
+            ${SEVERITY.map((s) => `
+              <label data-s="${s.v}">
+                <input type="radio" name="sev-${h.n}" value="${s.v}" /> ${s.label}
+              </label>`).join("")}
+          </div>
+        </div>
+        <div class="hcard__body">
+          <div class="ui-field">
+            <label class="ui-field__label" for="issue-${h.n}">Vấn đề thấy được</label>
+            <textarea class="ui-field__control" id="issue-${h.n}" data-issue placeholder="Chỉ ghi cái quan sát được, kèm màn hình/bước"></textarea>
+          </div>
+          <div class="ui-field">
+            <label class="ui-field__label" for="fix-${h.n}">Gợi ý sửa</label>
+            <textarea class="ui-field__control" id="fix-${h.n}" data-fix placeholder="Sửa cụ thể, không 'cải thiện UX'"></textarea>
+          </div>
+        </div>
+      </div>`).join("");
+  }
+
+  const cards = () => Array.from(document.querySelectorAll(".hcard"));
+
+  function readState() {
+    return {
+      meta: {
+        product: document.getElementById("f-product").value,
+        task: document.getElementById("f-task").value,
+        user: document.getElementById("f-user").value,
+        device: document.getElementById("f-device").value,
+      },
+      items: cards().map((c) => ({
+        n: Number(c.dataset.n),
+        sev: Number(c.querySelector('input[type="radio"]:checked')?.value ?? -1),
+        issue: c.querySelector("[data-issue]").value.trim(),
+        fix: c.querySelector("[data-fix]").value.trim(),
+      })),
+    };
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(readState())); } catch (e) { /* private mode */ }
+  }
+
+  function restore() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
+    if (!s) return;
+    document.getElementById("f-product").value = s.meta.product || "";
+    document.getElementById("f-task").value = s.meta.task || "";
+    document.getElementById("f-user").value = s.meta.user || "";
+    document.getElementById("f-device").value = s.meta.device || "";
+    s.items.forEach((it) => {
+      const c = document.querySelector(`.hcard[data-n="${it.n}"]`);
+      if (!c) return;
+      if (it.sev >= 0) {
+        const r = c.querySelector(`input[value="${it.sev}"]`);
+        if (r) r.checked = true;
+      }
+      c.querySelector("[data-issue]").value = it.issue || "";
+      c.querySelector("[data-fix]").value = it.fix || "";
+    });
+  }
+
+  function updateSummary() {
+    const items = readState().items.filter((i) => i.issue || i.sev >= 0);
+    const severe = items.filter((i) => i.sev >= 3).length;
+    const max = items.reduce((m, i) => Math.max(m, i.sev), -1);
+    document.getElementById("n-total").textContent = items.length;
+    document.getElementById("n-severe").textContent = severe;
+    document.getElementById("n-max").textContent =
+      max < 0 ? "—" : SEVERITY[max].label + " (" + max + ")";
+  }
+
+  function toMarkdown() {
+    const s = readState();
+    const rows = s.items.filter((i) => i.issue || i.sev >= 0);
+    const lines = [];
+    lines.push("# Heuristic review — " + (s.meta.product || "(chưa đặt tên)"));
+    lines.push("");
+    lines.push("- Task: " + (s.meta.task || "—"));
+    lines.push("- Nhóm người dùng: " + (s.meta.user || "—"));
+    lines.push("- Thiết bị: " + (s.meta.device || "—"));
+    // ngày theo giờ máy: toISOString() là UTC, ở VN sẽ lùi 1 ngày sau 17:00
+    const now = new Date();
+    const localDay = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    lines.push("- Ngày: " + localDay);
+    lines.push("- Tổng issue: " + rows.length + " · nghiêm trọng (3–4): " + rows.filter((r) => r.sev >= 3).length);
+    lines.push("");
+    if (!rows.length) {
+      lines.push("_Chưa chấm mục nào._");
+    } else {
+      lines.push("| # | Heuristic | Severity | Vấn đề | Gợi ý sửa |");
+      lines.push("|---|---|---|---|---|");
+      rows
+        .sort((a, b) => b.sev - a.sev || a.n - b.n)
+        .forEach((r) => {
+          const h = HEURISTICS.find((x) => x.n === r.n);
+          const sev = r.sev < 0 ? "—" : SEVERITY[r.sev].label + " (" + r.sev + ")";
+          const cell = (t) => (t || "—").replace(/\|/g, "\\|").replace(/\n/g, " ");
+          lines.push(`| ${r.n} | ${h.name} | ${sev} | ${cell(r.issue)} | ${cell(r.fix)} |`);
+        });
+      lines.push("");
+      lines.push("> Vi phạm heuristic không đồng nghĩa phải sửa — mỗi issue cần nêu bối cảnh và đánh đổi.");
+    }
+    return lines.join("\n");
+  }
+
+  build();
+  restore();
+  updateSummary();
+
+  listEl.addEventListener("input", () => { save(); updateSummary(); });
+  listEl.addEventListener("change", () => { save(); updateSummary(); });
+  ["f-product", "f-task", "f-user", "f-device"].forEach((id) =>
+    document.getElementById(id).addEventListener("input", save)
+  );
+
+  document.getElementById("btn-md").addEventListener("click", () => {
+    const pre = document.getElementById("md");
+    pre.textContent = toMarkdown();
+    document.getElementById("out").hidden = false;
+    pre.focus?.();
+    // copy luôn nếu trình duyệt cho phép — tiện hơn là bắt người dùng bôi đen
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(pre.textContent).catch(() => {});
+    }
+    document.getElementById("out").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    if (!confirm("Xoá toàn bộ đánh giá đang nhập?")) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    document.querySelectorAll(".hcard input[type=radio]").forEach((r) => (r.checked = false));
+    document.querySelectorAll(".hcard textarea").forEach((t) => (t.value = ""));
+    ["f-product", "f-task", "f-user", "f-device"].forEach((id) => (document.getElementById(id).value = ""));
+    document.getElementById("out").hidden = true;
+    updateSummary();
+  });
+</script>
+</body>
+</html>

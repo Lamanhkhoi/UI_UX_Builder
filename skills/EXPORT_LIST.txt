@@ -18,6 +18,8 @@ design/ui-selection-and-scores
 design/ui-anti-slop
 design/ui-component-library
 design/ui-ux-psychology
+design/ux-heuristics
+design/ux-research
 design/ui-forms
 
 # KHÔNG export: design/motionsites-web-builder
