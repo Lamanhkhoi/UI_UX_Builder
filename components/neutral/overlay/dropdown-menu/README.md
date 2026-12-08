@@ -43,6 +43,7 @@ Menu bấm-mở có đủ bàn phím, tự viết — không Radix.
 
 ## Pitfalls
 
+0. **`hidden` không ẩn được menu.** `.ui-menu { display: grid }` có specificity cao hơn `[hidden]` của UA stylesheet → menu "đã đóng" vẫn hiển thị, `el.hidden` trả `true` nên test đọc property không phát hiện. Đã thêm `.ui-menu[hidden] { display: none }`. Kiểm bằng `el.checkVisibility()` và **ảnh chụp**, không đọc `.hidden`.
 1. **Hai menu mở cùng lúc.** Mỗi instance tự quản `open`, nên mở menu B khi menu A đang mở sẽ để A lơ lửng. Fix: registry module-level (`closeOpenMenu`) — đóng cái khác trước khi mở. Đây là lỗi **chỉ thấy khi có ≥ 2 menu trên một trang**, tức là hầu như mọi app thật.
 2. **Không được để `tabIndex=0` trên mọi item.** Roving tabindex (chỉ item đang focus `0`, còn lại `-1`) là thứ giữ Tab hoạt động đúng; nhưng với menu thì đơn giản hơn: menu nhận focus, item nhận focus bằng JS.
 3. **`pointerdown` chứ không `click` để đóng khi bấm ngoài.** Với `click`, nếu người dùng bấm-giữ rồi kéo, menu còn mở trong lúc kéo. `pointerdown` capture đóng ngay.

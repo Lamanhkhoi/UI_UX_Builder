@@ -34,6 +34,11 @@
 }
 
 /* align="end": mép phải menu thẳng với mép phải trigger (dùng cho menu tài khoản) */
+/* `hidden` phải thắng `display: grid` ở trên. Không có dòng này, menu "đóng"
+   vẫn hiển thị (thuộc tính hidden chỉ là UA style display:none, specificity thấp hơn
+   class .ui-menu). Đây là lỗi chỉ thấy khi CHỤP ẢNH, không thấy khi đọc el.hidden. */
+.ui-menu[hidden] { display: none; }
+
 .ui-menu[data-align="end"] { inset-inline-start: auto; inset-inline-end: 0; }
 
 /* đặt lên trên trigger khi không đủ chỗ phía dưới — JS tính rồi set data-placement */

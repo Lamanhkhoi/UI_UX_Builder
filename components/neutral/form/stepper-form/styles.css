@@ -102,6 +102,10 @@
 
 .sf-msg { display: flex; align-items: flex-start; gap: 6px; margin: 6px 2px 0; font-size: 13px; line-height: 1.45; color: var(--danger); }
 .sf-msg svg { flex: none; margin-top: 2px; }
+
+/* `hidden` phải thắng display: khi element có display trong CSS (như .sf-msg flex),
+   thuộc tính hidden không tự ẩn được. Giữ rule này cho mọi khối có thể bị ẩn. */
+.sf-msg[hidden], .sf-pane[hidden], .sf-err[hidden] { display: none; }
 .sf-tick { position: absolute; right: 14px; top: 16px; width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; color: var(--success); animation: sf-pop .4s cubic-bezier(.34, 1.8, .64, 1) both; }
 .sf-tick path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sf-draw .3s .1s ease-out forwards; }
 .sf-spin { position: absolute; right: 16px; top: 19px; width: 18px; height: 18px; border-radius: 999px; border: 2px solid var(--border); border-top-color: var(--text); animation: sf-rot .7s linear infinite; }

@@ -15,6 +15,10 @@
   --dlg-pad: 20px;
 }
 
+/* phòng thủ: nếu sau này .ui-dlg-root được set display, `hidden` vẫn phải thắng
+   (đúng lỗi đã gặp ở dropdown-menu: display: grid đè [hidden]) */
+.ui-dlg-root[hidden] { display: none; }
+
 .ui-dlg-overlay {
   position: fixed;
   inset: 0;

@@ -1,7 +1,7 @@
 ---
 name: ui-component-library
 description: "Use when building or theming a reusable component set."
-version: 1.3.0
+version: 1.4.0
 author: hermes-uiuxbuilder
 license: MIT
 platforms: [linux, macos, windows]
@@ -289,6 +289,12 @@ không nền trên hero có blob tối, chữ trắng trên `hsl(h 34% 42%)` ở
 - **Focus event không bắn khi tab đang background.** `Page.bringToFront` trước mọi test
   focus, nếu không `activeElement` đổi mà `focusin` không chạy và tooltip không hiện —
   tưởng component lỗi.
+- **`hidden` không ẩn được element đã có `display`.** Menu đóng vẫn hiển thị vì
+  `.ui-menu { display: grid }` có specificity cao hơn `[hidden]` của UA stylesheet.
+  Triệu chứng: `el.hidden === true` mà `getComputedStyle(el).display === "grid"` — đọc
+  property không thấy gì, ảnh chụp mới thấy hai menu chồng nhau. Luôn thêm
+  `.x[hidden] { display: none }` và kiểm bằng `el.checkVisibility()` (kiểm cả
+  display/visibility), đừng đọc `el.hidden`.
 - **Copying the shadcn `asChild` API into a non-Radix codebase.** Without
   `Slot`, use an `as` / `render` prop; keep `type="button"` as the default so a
   button inside a form doesn't submit it.
