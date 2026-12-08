@@ -4,9 +4,13 @@
 
 | Skill | Description | Version |
 |---|---|---|
+| [cinematic-scroll-motion](cinematic-scroll-motion/SKILL.md) | Use for scroll-scrubbed, drag and fly-open motion work. | 1.0.0 |
 | [client-portfolio-site](client-portfolio-site/SKILL.md) | Use when planning or building a client portfolio site. | 1.1.0 |
 | [design-reference-corpus](design-reference-corpus/SKILL.md) | Use before designing any UI — borrow a measured idea. | 1.0.0 |
 | [frontend-prototype-sync](frontend-prototype-sync/SKILL.md) | Use when syncing a UI prototype with the real app repo. | 1.0.0 |
 | [gsap-lenis-single-file-site](gsap-lenis-single-file-site/SKILL.md) | Use when building single-file GSAP/three.js scroll sites. | 2.1.0 |
 | [setup-downloaded-react-template](setup-downloaded-react-template/SKILL.md) | Use when running a downloaded React/Vite template locally. | - |
 | [ui-design-review](ui-design-review/SKILL.md) | Use when critiquing UI mockups or an app's UI/UX. | 1.0.0 |
+| [ui-motion-craft](ui-motion-craft/SKILL.md) | Use when adding motion or transitions to a UI. | 1.0.0 |
+| [ui-ux-builder-toolbox](ui-ux-builder-toolbox/SKILL.md) | Use when saving work to Khoi's UI_UX_Builder repo. | 1.0.0 |
+| [ui-ux-learning-intake](ui-ux-learning-intake/SKILL.md) | Use when Khoi gives UI/UX material to learn from. | 1.0.0 |

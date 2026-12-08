@@ -9,6 +9,10 @@ design/ui-design-review
 design/gsap-lenis-single-file-site
 software-development/frontend-prototype-sync
 setup-downloaded-react-template
+design/ui-ux-builder-toolbox
+design/ui-ux-learning-intake
+design/ui-motion-craft
+design/cinematic-scroll-motion
 
 # Chờ repo private (có tên thành viên nhóm + chi tiết nội bộ dự án):
 # software-development/greenbowl-feature-work
