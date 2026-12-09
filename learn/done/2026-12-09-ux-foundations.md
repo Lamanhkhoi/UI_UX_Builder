@@ -42,7 +42,8 @@ Note đầy đủ: `learn/notes/2026-12-09-ux-foundations/README.md`
 
 | Kiểm | Kết quả |
 |---|---|
-| 5 lỗi phiên trước (hidden/menu, close-on-scroll, opacity field, code blob + drag-wall, preview trùng) | đã sửa; verify **25/25 × 3 engine** (Chromium, Firefox, WebKit) |
+| 5 lỗi phiên trước (hidden/menu, close-on-scroll, opacity field, code blob + drag-wall, preview trùng) | đã sửa; verify **26/26 × 3 engine** (Chromium, Firefox, WebKit) |
+| demo mới (công cụ heuristic review) | 26/26 cả 3 engine — không lỗi console, không tràn 3 mốc, axe WCAG 2.1 AA sạch |
 | `transition` dài hơn 250ms (ngoài shimmer) | **0** |
 | `!important` | chỉ trong `prefers-reduced-motion` (cần đè animation) — hợp lý |
 | hex hardcode ngoài `var()` | 9, **tất cả** trong `feature-accordion` — là ngoại lệ có chủ đích ("tờ giấy" luôn sáng trên nền thẻ màu), đã có comment; không sửa để không mất ý đồ |
